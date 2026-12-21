@@ -62,13 +62,43 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     {'title': 'Sports / Hoodie Set', 'fit': 'Fits Man & Boy'},
   ];
 
-  late final List<SceneTemplateItem> _templates;
+  final List> _templates = [
+    {
+      'title': 'Village Morning',
+      'meta': '6s • Pan Right',
+      'colors': [Color(0xFF3E2723), Color(0xFF1B5E20)],
+    },
+    {
+      'title': 'Forest Mist',
+      'meta': '6s • Slow Zoom',
+      'colors': [Color(0xFF1B3B2B), Color(0xFF0D231B)],
+    },
+    {
+      'title': 'Rainy Street',
+      'meta': '6s • Dolly Push',
+      'colors': [Color(0xFF1A237E), Color(0xFF0D1333)],
+    },
+    {
+      'title': 'Desert Dunes',
+      'meta': '6s • Orbit Pan',
+      'colors': [Color(0xFF6D4C41), Color(0xFF3E2723)],
+    },
+    {
+      'title': 'Royal Hall',
+      'meta': '6s • Crane Up',
+      'colors': [Color(0xFF4A148C), Color(0xFF1A0D2E)],
+    },
+    {
+      'title': 'Space Station',
+      'meta': '6s • Tilt Arc',
+      'colors': [Color(0xFF006064), Color(0xFF091628)],
+    },
+  ];
 
   @override
   void initState() {
     super.initState();
     _sceneNumber = widget.initialState?.sceneNumber ?? 1;
-    _templates = Block3DynamicGenerator.generateTemplates();
   }
 
   @override
@@ -106,7 +136,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
   @override
   Widget build(BuildContext context) {
     final active = _cast[_activeIndex];
-    final visibleTemplates = _templates.take(8).toList();
+    final visibleTemplates = _templates.take(6).toList();
 
     return Scaffold(
       backgroundColor: const Color(0xFF070812),
@@ -127,7 +157,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: const Color(0xFFE040FB).withOpacity(0.5)),
               ),
-              child: const Text('Scene 1 Cast • 1500+ Assets', style: TextStyle(fontSize: 10.5)),
+              child: Text('Scene $_sceneNumber Cast • 1500+ Assets', style: const TextStyle(fontSize: 10.5)),
             ),
           ],
         ),
@@ -178,7 +208,11 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                                 children: [
                                   Icon(Icons.add, color: Colors.white70),
                                   SizedBox(height: 4),
-                                  Text('+ Add\nCharacter', textAlign: TextAlign.center, style: TextStyle(fontSize: 10.5, color: Colors.white70)),
+                                  Text(
+                                    '+ Add\nCharacter',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(fontSize: 10.5, color: Colors.white70),
+                                  ),
                                 ],
                               ),
                             ),
@@ -388,9 +422,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                             onTap: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (_) => TemplatesCatalogScreen(
-                                    onTemplateSelected: (_) {},
-                                  ),
+                                  builder: (_) => const TemplatesCatalogScreen(),
                                 ),
                               );
                             },
@@ -406,6 +438,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                           );
                         }
                         final t = visibleTemplates[i];
+                        final colors = t['colors'] as List<Color>;
                         final selected = i == _selectedTemplateIndex;
                         return InkWell(
                           onTap: () => setState(() => _selectedTemplateIndex = i),
@@ -414,15 +447,15 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(10),
-                              gradient: LinearGradient(colors: [t.startColor, t.endColor]),
+                              gradient: LinearGradient(colors: colors),
                               border: Border.all(color: selected ? const Color(0xFF00E5FF) : Colors.white12),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
-                                Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white)),
-                                Text('${t.durationSeconds}s • ${t.motionLabel}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 9.5, color: Colors.white70)),
+                                Text(t['title'] as String, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white)),
+                                Text(t['meta'] as String, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 9.5, color: Colors.white70)),
                               ],
                             ),
                           ),
@@ -580,6 +613,23 @@ class _ViewerPanel extends StatelessWidget {
                     labelText: 'Custom Name',
                     border: OutlineInputBorder(),
                   ),
+                ),
+                const SizedBox(height: 6),
+                DropdownButtonFormField<String>(
+                  value: roleValue,
+                  isDense: true,
+                  dropdownColor: const Color(0xFF13182A),
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    labelText: 'Role / Archetype',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: ['Hero', 'Businessman', 'Farmer', 'Police', 'Doctor']
+                      .map((r) => DropdownMenuItem(value: r, child: Text(r, style: const TextStyle(fontSize: 12))))
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) onRoleChanged(v);
+                  },
                 ),
               ],
             ),
