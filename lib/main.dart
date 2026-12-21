@@ -1,6 +1,45 @@
 import 'package:flutter/material.dart';
+
+// Block 1
 import 'block_1_intro_onboarding/intro_screen.dart';
+
+// Block 2
 import 'block_2_script_parser/script_parser_screen.dart';
+
+// Block 3 (15 files)
+import 'block_3_character_locker/animals_fruits_roles_data.dart';
+import 'block_3_character_locker/caps_headgear_screen.dart';
+import 'block_3_character_locker/character_locker_screen.dart';
+import 'block_3_character_locker/character_models.dart';
+import 'block_3_character_locker/kids_boys_roles_data.dart';
+import 'block_3_character_locker/kids_girls_roles_data.dart';
+import 'block_3_character_locker/ladies_outfits_data.dart';
+import 'block_3_character_locker/men_outfits_data.dart';
+import 'block_3_character_locker/men_roles_data.dart';
+import 'block_3_character_locker/outfits_hub_screen.dart';
+import 'block_3_character_locker/presets_screen.dart';
+import 'block_3_character_locker/search_presets_bar.dart';
+import 'block_3_character_locker/sliding_scene_cast_tabs.dart';
+import 'block_3_character_locker/templates_catalog_screen.dart';
+
+/// Keeps all 15 Block 3 modules referenced so analyzer stays clean.
+const List<Type> block3Modules = [
+  CharacterLockerState,
+  CharacterLockerScreen,
+  SlidingSceneCastTabs,
+  SearchPresetsBar,
+  PresetsScreen,
+  MenRolesData,
+  WomenRolesData,
+  KidsBoysRolesData,
+  KidsGirlsRolesData,
+  AnimalsFruitsRolesData,
+  OutfitsHubScreen,
+  MenOutfitsData,
+  LadiesOutfitsData,
+  CapsHeadgearScreen,
+  TemplatesCatalogScreen,
+];
 
 void main() {
   runApp(const FizzAiStudioApp());
@@ -70,6 +109,7 @@ class StudioHomeScreen extends StatefulWidget {
 class _StudioHomeScreenState extends State<StudioHomeScreen> {
   final TextEditingController _quickScriptCtrl = TextEditingController();
   List<StoryEpisode> _episodes = [];
+  CharacterLockerState _lockedCastState = const CharacterLockerState(sceneNumber: 1);
   int _navIndex = 0;
 
   final List<_RoughProject> _recentProjects = [
@@ -123,6 +163,19 @@ class _StudioHomeScreenState extends State<StudioHomeScreen> {
     );
   }
 
+  void _openCharacterLocker() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => CharacterLockerScreen(
+          initialState: _lockedCastState,
+          onSceneCastLocked: (state) {
+            setState(() => _lockedCastState = state);
+          },
+        ),
+      ),
+    );
+  }
+
   void _showComingSoon(String blockName) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -135,6 +188,11 @@ class _StudioHomeScreenState extends State<StudioHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final lockedCount = _lockedCastState.cast.length;
+    final characterSubtitle = lockedCount > 0
+        ? '$lockedCount Cast Locked • Scene ${_lockedCastState.sceneNumber}'
+        : 'Create & Lock AI Actors';
+
     return Scaffold(
       backgroundColor: const Color(0xFF070812),
       appBar: AppBar(
@@ -318,10 +376,10 @@ class _StudioHomeScreenState extends State<StudioHomeScreen> {
               _BlockTile(
                 badge: '3',
                 title: 'Character Locker',
-                subtitle: 'Create & Lock AI Actors',
+                subtitle: characterSubtitle,
                 icon: Icons.checkroom,
                 glowColor: const Color(0xFFE040FB),
-                onTap: () => _showComingSoon('Block 3: Character Locker'),
+                onTap: _openCharacterLocker,
               ),
               _BlockTile(
                 badge: '4',
@@ -436,7 +494,9 @@ class _StudioHomeScreenState extends State<StudioHomeScreen> {
         type: BottomNavigationBarType.fixed,
         onTap: (i) {
           setState(() => _navIndex = i);
-          if (i == 2) {
+          if (i == 1) {
+            _openCharacterLocker();
+          } else if (i == 2) {
             _openScriptParser(presetScript: _quickScriptCtrl.text);
           }
         },
