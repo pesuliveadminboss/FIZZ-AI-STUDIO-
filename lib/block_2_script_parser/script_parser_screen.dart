@@ -118,7 +118,7 @@ class _ScriptParserScreenState extends State<ScriptParserScreen> {
                 controller: _scriptCtrl,
                 maxLines: null,
                 expands: true,
-                textAlignVertical: TextAlign.top,
+                textAlignVertical: TextAlignVertical.top,
                 style: const TextStyle(color: Colors.white, fontSize: 14.5, height: 1.45),
                 decoration: InputDecoration(
                   filled: true,
