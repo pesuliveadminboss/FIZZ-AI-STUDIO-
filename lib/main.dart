@@ -15,7 +15,7 @@ class FizzAiStudioApp extends StatelessWidget {
       title: 'FIZZ AI Studio',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: const Color(0xFF060714),
+        scaffoldBackgroundColor: const Color(0xFF070812),
       ),
       home: const _IntroGate(),
     );
@@ -46,6 +46,20 @@ class _IntroGateState extends State<_IntroGate> {
   }
 }
 
+class _RoughProject {
+  final String title;
+  final String meta;
+  final double progress;
+  final IconData icon;
+
+  const _RoughProject({
+    required this.title,
+    required this.meta,
+    required this.progress,
+    required this.icon,
+  });
+}
+
 class StudioHomeScreen extends StatefulWidget {
   const StudioHomeScreen({super.key});
 
@@ -58,10 +72,42 @@ class _StudioHomeScreenState extends State<StudioHomeScreen> {
   List<StoryEpisode> _episodes = [];
   int _navIndex = 0;
 
+  final List<_RoughProject> _recentProjects = [
+    const _RoughProject(
+      title: 'Village Legend - Ep 1',
+      meta: '0:45 • Rough Draft',
+      progress: 0.85,
+      icon: Icons.holiday_village_outlined,
+    ),
+    const _RoughProject(
+      title: 'Forest Quest - Ep 2',
+      meta: '1:12 • Script Saved',
+      progress: 0.45,
+      icon: Icons.forest_outlined,
+    ),
+  ];
+
   @override
   void dispose() {
     _quickScriptCtrl.dispose();
     super.dispose();
+  }
+
+  void _syncRoughDraft(List<StoryEpisode> eps) {
+    setState(() {
+      _episodes = eps;
+      if (eps.isNotEmpty) {
+        final firstScenes = eps.first.scenes.length;
+        final draft = _RoughProject(
+          title: 'Story Draft - ${eps.length} Ep',
+          meta: '$firstScenes Scenes • Rough Save',
+          progress: (eps.length * 0.35).clamp(0.25, 0.95),
+          icon: Icons.edit_note_rounded,
+        );
+        _recentProjects.removeWhere((p) => p.title.startsWith('Story Draft'));
+        _recentProjects.insert(0, draft);
+      }
+    });
   }
 
   void _openScriptParser({String? presetScript}) {
@@ -71,9 +117,7 @@ class _StudioHomeScreenState extends State<StudioHomeScreen> {
           initialScript: (presetScript != null && presetScript.trim().isNotEmpty)
               ? presetScript
               : null,
-          onEpisodesGenerated: (eps) {
-            setState(() => _episodes = eps);
-          },
+          onEpisodesGenerated: _syncRoughDraft,
         ),
       ),
     );
@@ -83,7 +127,7 @@ class _StudioHomeScreenState extends State<StudioHomeScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('$blockName — Next block wiring ready'),
-        backgroundColor: const Color(0xFF1A1F46),
+        backgroundColor: const Color(0xFF17192B),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -92,18 +136,18 @@ class _StudioHomeScreenState extends State<StudioHomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF060714),
+      backgroundColor: const Color(0xFF070812),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF090B1E),
+        backgroundColor: const Color(0xFF090B16),
         elevation: 0,
-        leadingWidth: 150,
+        leadingWidth: 146,
         leading: const Padding(
-          padding: EdgeInsets.only(left: 14),
+          padding: EdgeInsets.only(left: 12),
           child: Row(
             children: [
               CircleAvatar(
                 radius: 17,
-                backgroundColor: Color(0xFF7C4DFF),
+                backgroundColor: Color(0xFF8E24AA),
                 child: Icon(Icons.person, color: Colors.white, size: 20),
               ),
               SizedBox(width: 8),
@@ -125,27 +169,28 @@ class _StudioHomeScreenState extends State<StudioHomeScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: const Color(0xFFFFB300)),
-            color: const Color(0xFF1D1708),
+            border: Border.all(color: const Color(0xFFFFB300).withOpacity(0.85)),
+            color: const Color(0xFF19140A),
           ),
           child: const Text(
             'FIZZ AI Studio Pro',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFFFFD54F)),
+            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFFFFD54F)),
+            overflow: TextOverflow.ellipsis,
           ),
         ),
         centerTitle: true,
         actions: [
           Container(
-            margin: const EdgeInsets.only(right: 12),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            margin: const EdgeInsets.only(right: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              color: const Color(0xFF141836),
-              border: Border.all(color: const Color(0xFF4A7BFF).withOpacity(0.5)),
+              color: const Color(0xFF131627),
+              border: Border.all(color: const Color(0xFF64B5F6).withOpacity(0.4)),
             ),
             child: const Text(
               '1,200 Credits',
-              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.white),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white),
             ),
           ),
         ],
@@ -156,23 +201,48 @@ class _StudioHomeScreenState extends State<StudioHomeScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(22),
               gradient: const LinearGradient(
-                colors: [Color(0xFF311B92), Color(0xFF0D47A1)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFF281238),
+                  Color(0xFF0E162B),
+                  Color(0xFF0B2533),
+                ],
               ),
-              border: Border.all(color: const Color(0xFF7C4DFF).withOpacity(0.7)),
+              border: Border.all(
+                color: const Color(0xFFE040FB).withOpacity(0.75),
+                width: 1.5,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFE040FB).withOpacity(0.22),
+                  blurRadius: 24,
+                  spreadRadius: 1,
+                ),
+                BoxShadow(
+                  color: const Color(0xFF00E5FF).withOpacity(0.16),
+                  blurRadius: 24,
+                  offset: const Offset(6, 4),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'QUICK CREATE',
-                  style: TextStyle(fontSize: 11, letterSpacing: 1.1, color: Colors.white70),
+                const Center(
+                  child: Text(
+                    'Quick Create',
+                    style: TextStyle(fontSize: 12, color: Colors.white70),
+                  ),
                 ),
-                const SizedBox(height: 4),
-                const Text(
-                  'CREATE NEW AI VIDEO',
-                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: Colors.white),
+                const SizedBox(height: 2),
+                const Center(
+                  child: Text(
+                    'CREATE NEW AI VIDEO',
+                    style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: Colors.white),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -182,12 +252,16 @@ class _StudioHomeScreenState extends State<StudioHomeScreen> {
                   style: const TextStyle(color: Colors.white, fontSize: 14),
                   decoration: InputDecoration(
                     filled: true,
-                    fillColor: const Color(0xFF0A0D24).withOpacity(0.85),
+                    fillColor: const Color(0xFF0C0E1B).withOpacity(0.88),
                     hintText: 'Scene 1: ...\nScene 2: ...\n---\nEpisode 2...',
                     hintStyle: const TextStyle(color: Colors.white38),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide.none,
+                      borderSide: BorderSide(color: Colors.white.withOpacity(0.14)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: Colors.white.withOpacity(0.14)),
                     ),
                   ),
                 ),
@@ -199,7 +273,7 @@ class _StudioHomeScreenState extends State<StudioHomeScreen> {
                     icon: const Icon(Icons.auto_fix_high),
                     label: const Text('Generate Episodes & Scenes'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF8E24AA),
+                      backgroundColor: const Color(0xFF9C27B0),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 13),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -215,7 +289,7 @@ class _StudioHomeScreenState extends State<StudioHomeScreen> {
             children: [
               const Text(
                 'CREATION BLOCKS',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white70),
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Colors.white70, letterSpacing: 0.7),
               ),
               if (_episodes.isNotEmpty)
                 Text(
@@ -231,58 +305,133 @@ class _StudioHomeScreenState extends State<StudioHomeScreen> {
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
-            childAspectRatio: 1.25,
+            childAspectRatio: 1.24,
             children: [
               _BlockTile(
                 badge: '2',
                 title: 'AI Script Parser',
-                subtitle: 'Story to Episode Scenes',
+                subtitle: 'Story to Scene Breakdown',
                 icon: Icons.description_outlined,
+                glowColor: const Color(0xFFB388FF),
                 onTap: () => _openScriptParser(presetScript: _quickScriptCtrl.text),
               ),
               _BlockTile(
                 badge: '3',
                 title: 'Character Locker',
-                subtitle: 'Cap, Dress & Actor Lock',
+                subtitle: 'Create & Lock AI Actors',
                 icon: Icons.checkroom,
+                glowColor: const Color(0xFFE040FB),
                 onTap: () => _showComingSoon('Block 3: Character Locker'),
               ),
               _BlockTile(
                 badge: '4',
                 title: 'Scene Studio',
-                subtitle: 'Village & Forest World',
+                subtitle: 'Village, Forest & World Gen',
                 icon: Icons.landscape_outlined,
+                glowColor: const Color(0xFF4DD0E1),
                 onTap: () => _showComingSoon('Block 4: Scene Studio'),
               ),
               _BlockTile(
                 badge: '5',
                 title: 'Voice Studio',
-                subtitle: 'Voice Track & Sync',
+                subtitle: 'AI Dubbing & Voice Sync',
                 icon: Icons.mic_none_rounded,
+                glowColor: const Color(0xFFCE93D8),
                 onTap: () => _showComingSoon('Block 5: Voice Studio'),
               ),
               _BlockTile(
                 badge: '6',
                 title: 'Diamond HD Export',
-                subtitle: 'Timeline & Render MP4',
+                subtitle: 'Scene Sequence & MP4',
                 icon: Icons.diamond_outlined,
+                glowColor: const Color(0xFF40C4FF),
                 onTap: () => _showComingSoon('Block 6: Diamond HD Export'),
               ),
               _BlockTile(
                 badge: 'FX',
                 title: 'AI Assets & Music',
-                subtitle: 'BGM, SFX & VFX',
+                subtitle: 'BGM, SFX & VFX Studio',
                 icon: Icons.library_music_outlined,
+                glowColor: const Color(0xFFFF8A65),
                 onTap: () => _showComingSoon('AI Assets & Music'),
               ),
             ],
+          ),
+          const SizedBox(height: 20),
+          const Text(
+            'RECENT PROJECTS (ROUGH DRAFTS)',
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Colors.white70, letterSpacing: 0.7),
+          ),
+          const SizedBox(height: 10),
+          ..._recentProjects.map(
+            (proj) => Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                color: const Color(0xFF10121F),
+                border: Border.all(color: Colors.white.withOpacity(0.11)),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 58,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF311B92), Color(0xFF006064)],
+                      ),
+                    ),
+                    child: Icon(proj.icon, color: Colors.white),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          proj.title,
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          proj.meta,
+                          style: const TextStyle(color: Colors.white60, fontSize: 12),
+                        ),
+                        const SizedBox(height: 6),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(999),
+                          child: LinearProgressIndicator(
+                            value: proj.progress,
+                            minHeight: 5,
+                            backgroundColor: Colors.white12,
+                            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFCE93D8)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  OutlinedButton(
+                    onPressed: () => _openScriptParser(presetScript: _quickScriptCtrl.text),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white70,
+                      side: BorderSide(color: Colors.white.withOpacity(0.22)),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    ),
+                    child: const Text('Draft', style: TextStyle(fontSize: 12)),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _navIndex,
-        backgroundColor: const Color(0xFF0A0C20),
-        selectedItemColor: const Color(0xFFFF8A4C),
+        backgroundColor: const Color(0xFF090B16),
+        selectedItemColor: const Color(0xFFE040FB),
         unselectedItemColor: Colors.white54,
         type: BottomNavigationBarType.fixed,
         onTap: (i) {
@@ -308,6 +457,7 @@ class _BlockTile extends StatelessWidget {
   final String title;
   final String subtitle;
   final IconData icon;
+  final Color glowColor;
   final VoidCallback onTap;
 
   const _BlockTile({
@@ -315,6 +465,7 @@ class _BlockTile extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.icon,
+    required this.glowColor,
     required this.onTap,
   });
 
@@ -327,8 +478,14 @@ class _BlockTile extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          color: const Color(0xFF111532),
-          border: Border.all(color: Colors.white.withOpacity(0.1)),
+          color: const Color(0xFF10121F),
+          border: Border.all(color: Colors.white.withOpacity(0.12)),
+          boxShadow: [
+            BoxShadow(
+              color: glowColor.withOpacity(0.08),
+              blurRadius: 14,
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -336,12 +493,12 @@ class _BlockTile extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Icon(icon, color: const Color(0xFF82B1FF), size: 28),
+                Icon(icon, color: glowColor, size: 28),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
-                    color: const Color(0xFF252C5E),
+                    color: const Color(0xFF1C2036),
                   ),
                   child: Text(badge, style: const TextStyle(fontSize: 11, color: Colors.white70)),
                 ),
