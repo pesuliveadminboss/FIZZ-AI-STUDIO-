@@ -585,4 +585,3 @@ class _BlockTile extends StatelessWidget {
     );
   }
 }
-                
