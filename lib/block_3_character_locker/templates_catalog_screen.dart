@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
-import 'character_models.dart';
-import 'character_locker_screen.dart';
 
-/// Catalog screen for browsing and selecting 1,000+ animated scene templates.
 class TemplatesCatalogScreen extends StatefulWidget {
   final String? selectedTemplateId;
-  final ValueChanged<SceneTemplateItem> onTemplateSelected;
+  final ValueChanged>? onTemplateSelected;
 
   const TemplatesCatalogScreen({
     super.key,
-    required this.onTemplateSelected,
+    this.onTemplateSelected,
     this.selectedTemplateId,
   });
 
@@ -18,7 +15,6 @@ class TemplatesCatalogScreen extends StatefulWidget {
 }
 
 class _TemplatesCatalogScreenState extends State<TemplatesCatalogScreen> {
-  late final List<SceneTemplateItem> _allTemplates;
   final TextEditingController _searchCtrl = TextEditingController();
   String _selectedCategory = 'All';
 
@@ -42,10 +38,34 @@ class _TemplatesCatalogScreenState extends State<TemplatesCatalogScreen> {
     'Winter',
   ];
 
-  @override
-  void initState() {
-    super.initState();
-    _allTemplates = Block3DynamicGenerator.generateTemplates();
+  static const List<String> _motions = [
+    'Pan Right',
+    'Slow Zoom',
+    'Dolly Push',
+    'Orbit Pan',
+    'Crane Up',
+    'Tilt Arc',
+  ];
+
+  late final List> _allTemplates = _buildTemplates();
+
+  List> _buildTemplates() {
+    final List> list = [];
+    final sceneCategories = _categories.skip(1).toList();
+    for (int c = 0; c < sceneCategories.length; c++) {
+      final cat = sceneCategories[c];
+      for (int i = 1; i <= 64; i++) {
+        final motion = _motions[(c + i) % _motions.length];
+        list.add({
+          'id': '${cat.toLowerCase()}_$i',
+          'title': '$cat Scene $i',
+          'category': cat,
+          'motion': motion,
+          'duration': '6s',
+        });
+      }
+    }
+    return list;
   }
 
   @override
@@ -54,15 +74,15 @@ class _TemplatesCatalogScreenState extends State<TemplatesCatalogScreen> {
     super.dispose();
   }
 
-  List<SceneTemplateItem> get _filteredTemplates {
+  List> get _filteredTemplates {
     final q = _searchCtrl.text.trim().toLowerCase();
     return _allTemplates.where((tpl) {
       final matchesCategory =
-          _selectedCategory == 'All' || tpl.category == _selectedCategory;
+          _selectedCategory == 'All' || tpl['category'] == _selectedCategory;
       final matchesQuery = q.isEmpty ||
-          tpl.title.toLowerCase().contains(q) ||
-          tpl.category.toLowerCase().contains(q) ||
-          tpl.motionLabel.toLowerCase().contains(q);
+          tpl['title']!.toLowerCase().contains(q) ||
+          tpl['category']!.toLowerCase().contains(q) ||
+          tpl['motion']!.toLowerCase().contains(q);
       return matchesCategory && matchesQuery;
     }).toList();
   }
@@ -132,10 +152,10 @@ class _TemplatesCatalogScreenState extends State<TemplatesCatalogScreen> {
               itemCount: templates.length,
               itemBuilder: (context, index) {
                 final tpl = templates[index];
-                final isSelected = tpl.id == widget.selectedTemplateId;
+                final isSelected = tpl['id'] == widget.selectedTemplateId;
                 return InkWell(
                   onTap: () {
-                    widget.onTemplateSelected(tpl);
+                    widget.onTemplateSelected?.call(tpl);
                     Navigator.of(context).pop();
                   },
                   borderRadius: BorderRadius.circular(13),
@@ -143,8 +163,8 @@ class _TemplatesCatalogScreenState extends State<TemplatesCatalogScreen> {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(13),
-                      gradient: LinearGradient(
-                        colors: [tpl.startColor, tpl.endColor],
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF1B2340), Color(0xFF0D1221)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -161,9 +181,9 @@ class _TemplatesCatalogScreenState extends State<TemplatesCatalogScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Icon(tpl.icon, color: const Color(0xFF00E5FF), size: 20),
+                            const Icon(Icons.movie_creation_outlined, color: Color(0xFF00E5FF), size: 20),
                             Text(
-                              '${tpl.durationSeconds}s',
+                              tpl['duration']!,
                               style: const TextStyle(
                                 color: Colors.white70,
                                 fontSize: 11,
@@ -174,7 +194,7 @@ class _TemplatesCatalogScreenState extends State<TemplatesCatalogScreen> {
                         ),
                         const Spacer(),
                         Text(
-                          tpl.title,
+                          tpl['title']!,
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -184,7 +204,7 @@ class _TemplatesCatalogScreenState extends State<TemplatesCatalogScreen> {
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          '${tpl.category} • ${tpl.motionLabel}',
+                          '${tpl['category']} • ${tpl['motion']}',
                           style: const TextStyle(color: Colors.white70, fontSize: 10.5),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
