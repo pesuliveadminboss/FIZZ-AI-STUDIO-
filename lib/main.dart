@@ -8,7 +8,7 @@ import 'block_2_script_parser/script_parser_screen.dart';
 
 // Block 3 (15 files)
 import 'block_3_character_locker/animals_fruits_roles_data.dart';
-import 'block_3_character_locker/caps_headgear_screen.dart';
+import 'block_3_character_locker/caps_headgear_picker.dart';
 import 'block_3_character_locker/character_locker_screen.dart';
 import 'block_3_character_locker/character_models.dart';
 import 'block_3_character_locker/kids_boys_roles_data.dart';
@@ -21,6 +21,7 @@ import 'block_3_character_locker/presets_screen.dart';
 import 'block_3_character_locker/search_presets_bar.dart';
 import 'block_3_character_locker/sliding_scene_cast_tabs.dart';
 import 'block_3_character_locker/templates_catalog_screen.dart';
+import 'block_3_character_locker/women_roles_data.dart';
 
 /// Keeps all 15 Block 3 modules referenced so analyzer stays clean.
 const List<Type> block3Modules = [
@@ -484,103 +485,3 @@ class _StudioHomeScreenState extends State<StudioHomeScreen> {
               ),
             ),
           ),
-        ],
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _navIndex,
-        backgroundColor: const Color(0xFF090B16),
-        selectedItemColor: const Color(0xFFE040FB),
-        unselectedItemColor: Colors.white54,
-        type: BottomNavigationBarType.fixed,
-        onTap: (i) {
-          setState(() => _navIndex = i);
-          if (i == 1) {
-            _openCharacterLocker();
-          } else if (i == 2) {
-            _openScriptParser(presetScript: _quickScriptCtrl.text);
-          }
-        },
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.movie_filter), label: 'Studio'),
-          BottomNavigationBarItem(icon: Icon(Icons.people_outline), label: 'Characters'),
-          BottomNavigationBarItem(icon: Icon(Icons.add_circle, size: 30), label: 'NEW'),
-          BottomNavigationBarItem(icon: Icon(Icons.folder_outlined), label: 'Library'),
-          BottomNavigationBarItem(icon: Icon(Icons.settings_outlined), label: 'Settings'),
-        ],
-      ),
-    );
-  }
-}
-
-class _BlockTile extends StatelessWidget {
-  final String badge;
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final Color glowColor;
-  final VoidCallback onTap;
-
-  const _BlockTile({
-    required this.badge,
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.glowColor,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Ink(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          color: const Color(0xFF10121F),
-          border: Border.all(color: Colors.white.withOpacity(0.12)),
-          boxShadow: [
-            BoxShadow(
-              color: glowColor.withOpacity(0.08),
-              blurRadius: 14,
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Icon(icon, color: glowColor, size: 28),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    color: const Color(0xFF1C2036),
-                  ),
-                  child: Text(badge, style: const TextStyle(fontSize: 11, color: Colors.white70)),
-                ),
-              ],
-            ),
-            const Spacer(),
-            Text(
-              title,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Colors.white),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 2),
-            Text(
-              subtitle,
-              style: const TextStyle(fontSize: 11, color: Colors.white60),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
