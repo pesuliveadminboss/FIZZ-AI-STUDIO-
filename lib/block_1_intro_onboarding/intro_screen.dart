@@ -133,7 +133,7 @@ class _FizzIntroScreenState extends State<FizzIntroScreen>
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF536DFE).withValues(alpha: 0.6),
+                              color: const Color(0xFF536DFE).withOpacity(0.6),
                               blurRadius: 22,
                               offset: const Offset(0, 6),
                             ),
@@ -174,7 +174,7 @@ class _FizzIntroScreenState extends State<FizzIntroScreen>
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(999),
                         border: Border.all(
-                          color: const Color(0xFF7C4DFF).withValues(alpha: 0.6),
+                          color: const Color(0xFF7C4DFF).withOpacity(0.6),
                           width: 1.2,
                         ),
                         color: const Color(0xFF141133),
@@ -245,7 +245,7 @@ class _NeonStudioBackdropPainter extends CustomPainter {
         r,
         Paint()
           ..shader = RadialGradient(
-            colors: [color.withValues(alpha: 0.34), color.withValues(alpha: 0.0)],
+            colors: [color.withOpacity(0.34), color.withOpacity(0.0)],
           ).createShader(Rect.fromCircle(center: c, radius: r)),
       );
     }
