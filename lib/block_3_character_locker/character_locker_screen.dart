@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'character_locker_catalog.dart';
+import 'character_locker_panels.dart';
 import 'character_models.dart';
 import 'templates_catalog_screen.dart';
 
@@ -22,6 +24,9 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
 
   late int _sceneNumber;
   int _activeIndex = 0;
+  String _searchQuery = '';
+  String? _selectedPreset;
+
   String _selectedBase = 'Men';
   String _selectedEra = 'Traditional';
   String _selectedRole = 'Hero';
@@ -33,72 +38,12 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
   int _selectedOutfitIndex = 0;
   int _selectedTemplateIndex = 0;
 
-  final List _cast = [
+  final List> _cast = [
     {'name': 'Aarav (Hero)', 'sub': 'Male Adult', 'role': 'Hero', 'base': 'Men'},
     {'name': 'Meera (Heroine)', 'sub': 'Female Adult', 'role': 'Heroine', 'base': 'Women'},
     {'name': 'Kavin (Boy)', 'sub': 'Kid Boy', 'role': 'Explorer', 'base': 'Kids: Boys'},
     {'name': 'Diya (Girl)', 'sub': 'Kid Girl', 'role': 'Princess', 'base': 'Kids: Girls'},
     {'name': 'Sheru (Lion)', 'sub': 'Animal', 'role': 'Guardian', 'base': 'Animals'},
-  ];
-
-  final List _quickPresets = [
-    'Aarav',
-    'Meera',
-    'Kavin',
-    'Diya',
-    'Sheru Lion',
-    'Businessman',
-    'Detective',
-    'Police',
-  ];
-
-  final List _outfits = [
-    {'title': 'Coat Suit / Blazer', 'fit': 'Fits Man & Boy'},
-    {'title': 'Traditional Kurta', 'fit': 'Fits Man & Boy'},
-    {'title': 'Sherwani / Festive', 'fit': 'Fits Man & Boy'},
-    {'title': 'Casual Denim Jacket', 'fit': 'Fits Man & Boy'},
-    {'title': 'Forest Ranger / Khaki', 'fit': 'Fits Man & Boy'},
-    {'title': 'Police Uniform', 'fit': 'Fits Man & Boy'},
-    {'title': 'Sports / Hoodie Set', 'fit': 'Fits Man & Boy'},
-  ];
-
-  final List _templates = [
-    {
-      'title': 'Village Morning',
-      'meta': '6s • Pan Right',
-      'start': const Color(0xFF3E2723),
-      'end': const Color(0xFF1B5E20),
-    },
-    {
-      'title': 'Forest Mist',
-      'meta': '6s • Slow Zoom',
-      'start': const Color(0xFF1B3B2B),
-      'end': const Color(0xFF0D231B),
-    },
-    {
-      'title': 'Rainy Street',
-      'meta': '6s • Dolly Push',
-      'start': const Color(0xFF1A237E),
-      'end': const Color(0xFF0D1333),
-    },
-    {
-      'title': 'Desert Dunes',
-      'meta': '6s • Orbit Pan',
-      'start': const Color(0xFF6D4C41),
-      'end': const Color(0xFF3E2723),
-    },
-    {
-      'title': 'Royal Hall',
-      'meta': '6s • Crane Up',
-      'start': const Color(0xFF4A148C),
-      'end': const Color(0xFF1A0D2E),
-    },
-    {
-      'title': 'Space Station',
-      'meta': '6s • Tilt Arc',
-      'start': const Color(0xFF006064),
-      'end': const Color(0xFF091628),
-    },
   ];
 
   @override
@@ -128,6 +73,26 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     });
   }
 
+  void _applyPreset(String preset) {
+    setState(() {
+      _selectedPreset = preset;
+      _searchQuery = preset;
+      _searchCtrl.text = preset;
+      _selectedRole = CharacterLockerCatalog.detectRoleFromPreset(
+        preset,
+        _selectedRole,
+      );
+      final firstWord = preset.split(' ').first;
+      _nameCtrl.text = firstWord;
+      _cast[_activeIndex] = {
+        'name': '$firstWord ($_selectedRole)',
+        'sub': _cast[_activeIndex]['sub'] ?? 'Male Adult',
+        'role': _selectedRole,
+        'base': _selectedBase,
+      };
+    });
+  }
+
   void _lockSceneCast() {
     final current =
         widget.initialState ?? CharacterLockerState(sceneNumber: _sceneNumber);
@@ -146,6 +111,13 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
   @override
   Widget build(BuildContext context) {
     final active = _cast[_activeIndex];
+    final filteredPresets = CharacterLockerCatalog.filterPresets(_searchQuery);
+    final filteredRoles = CharacterLockerCatalog.filterRoles(
+      _searchQuery,
+      _selectedRole,
+    );
+    final outfits = CharacterLockerCatalog.outfits;
+    final templates = CharacterLockerCatalog.templates;
 
     return Scaffold(
       backgroundColor: const Color(0xFF070812),
@@ -201,7 +173,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
             child: ListView(
               padding: const EdgeInsets.all(12),
               children: [
-                _SectionCard(
+                LockerSectionCard(
                   title: 'COMPACT MULTI-CHARACTER SLIDING TABS (Scene $_sceneNumber Cast)',
                   subtitle: 'SLIDE TO CUSTOMIZE EACH CHARACTER (${_cast.length} Selected)',
                   child: SizedBox(
@@ -291,17 +263,28 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                _SectionCard(
+                LockerSectionCard(
                   title: 'SEARCH & PRESETS BAR',
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       TextField(
                         controller: _searchCtrl,
+                        onChanged: (value) => setState(() => _searchQuery = value),
                         style: const TextStyle(color: Colors.white, fontSize: 13),
                         decoration: InputDecoration(
                           isDense: true,
                           prefixIcon: const Icon(Icons.search, color: Colors.white54, size: 18),
+                          suffixIcon: _searchQuery.isEmpty
+                              ? null
+                              : IconButton(
+                                  icon: const Icon(Icons.close, color: Colors.white54, size: 16),
+                                  onPressed: () => setState(() {
+                                    _searchQuery = '';
+                                    _selectedPreset = null;
+                                    _searchCtrl.clear();
+                                  }),
+                                ),
                           hintText: 'Search 500+ Characters, Roles, Names & Outfits...',
                           hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
                           filled: true,
@@ -316,42 +299,65 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                       Wrap(
                         spacing: 6,
                         runSpacing: 6,
-                        children: _quickPresets.map((p) {
-                          return Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF151B2E),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: Colors.white12),
+                        children: filteredPresets.map((p) {
+                          final selected = p == _selectedPreset;
+                          return InkWell(
+                            onTap: () => _applyPreset(p),
+                            borderRadius: BorderRadius.circular(14),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: selected ? const Color(0xFF1D2F4A) : const Color(0xFF151B2E),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: selected ? const Color(0xFF00E5FF) : Colors.white12,
+                                ),
+                              ),
+                              child: Text(
+                                p,
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  color: selected ? Colors.white : Colors.white70,
+                                  fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
+                                ),
+                              ),
                             ),
-                            child: Text(p.toString(), style: const TextStyle(fontSize: 10.5, color: Colors.white70)),
                           );
                         }).toList(),
                       ),
+                      if (_searchQuery.trim().isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          'Matching Roles: ${filteredRoles.join(', ')}',
+                          style: const TextStyle(fontSize: 10.5, color: Color(0xFF80DEEA)),
+                        ),
+                      ],
                     ],
                   ),
                 ),
                 const SizedBox(height: 10),
-                _SectionCard(
+                LockerSectionCard(
                   title: 'ACTIVE CHARACTER SLIDER / CUSTOMIZATION (Character ${_activeIndex + 1}: ${_nameCtrl.text})',
                   subtitle: 'CUSTOMIZATION (${active['role']} • ${active['sub']})',
                   child: LayoutBuilder(
                     builder: (context, constraints) {
-                      final viewer = _ViewerPanel(
+                      final viewer = LockerViewerPanel(
                         buildValue: _selectedBuild,
                         heightValue: _selectedHeight,
                         nameCtrl: _nameCtrl,
                         roleValue: _selectedRole,
+                        roleOptions: filteredRoles,
                         onBuildChanged: (v) => setState(() => _selectedBuild = v),
                         onHeightChanged: (v) => setState(() => _selectedHeight = v),
                         onRoleChanged: (v) => setState(() => _selectedRole = v),
                       );
-                      final controls = _ControlsPanel(
+                      final controls = LockerControlsPanel(
                         base: _selectedBase,
                         era: _selectedEra,
                         role: _selectedRole,
                         emotion: _selectedEmotion,
                         ageScale: _selectedAgeScale,
+                        roleOptions: filteredRoles,
                         onBase: (v) => setState(() => _selectedBase = v),
                         onEra: (v) => setState(() => _selectedEra = v),
                         onRole: (v) => setState(() => _selectedRole = v),
@@ -375,7 +381,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                _SectionCard(
+                LockerSectionCard(
                   title: 'OUTFITS & DRESS CAROUSEL (Male & Female Separately)',
                   subtitle: 'DRESS & OUTFITS (Auto-Fitting to Scale)',
                   child: Column(
@@ -398,10 +404,10 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                         height: 106,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
-                          itemCount: _outfits.length,
+                          itemCount: outfits.length,
                           separatorBuilder: (_, __) => const SizedBox(width: 8),
                           itemBuilder: (context, i) {
-                            final o = _outfits[i];
+                            final o = outfits[i];
                             final selected = i == _selectedOutfitIndex;
                             return InkWell(
                               onTap: () => setState(() => _selectedOutfitIndex = i),
@@ -454,17 +460,17 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                _SectionCard(
+                LockerSectionCard(
                   title: 'PROCEDURAL SCENE TEMPLATES (Compact Preview)',
                   subtitle: 'SCENE TEMPLATES (1,000+ Scenes) • 6s CAMERA MOTION',
                   child: SizedBox(
                     height: 92,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
-                      itemCount: _templates.length + 1,
+                      itemCount: templates.length + 1,
                       separatorBuilder: (_, __) => const SizedBox(width: 8),
                       itemBuilder: (context, i) {
-                        if (i == _templates.length) {
+                        if (i == templates.length) {
                           return InkWell(
                             onTap: () {
                               Navigator.of(context).push(
@@ -486,7 +492,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                             ),
                           );
                         }
-                        final t = _templates[i];
+                        final t = templates[i];
                         final selected = i == _selectedTemplateIndex;
                         return InkWell(
                           onTap: () => setState(() => _selectedTemplateIndex = i),
@@ -562,222 +568,4 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     );
   }
 }
-
-class _SectionCard extends StatelessWidget {
-  final String title;
-  final String? subtitle;
-  final Widget child;
-
-  const _SectionCard({required this.title, this.subtitle, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xFF101322),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 0.4),
-          ),
-          if (subtitle != null) ...[
-            const SizedBox(height: 2),
-            Text(subtitle!, style: const TextStyle(fontSize: 9.5, color: Colors.white54)),
-          ],
-          const SizedBox(height: 8),
-          child,
-        ],
-      ),
-    );
-  }
-}
-
-class _ViewerPanel extends StatelessWidget {
-  final String buildValue;
-  final String heightValue;
-  final TextEditingController nameCtrl;
-  final String roleValue;
-  final ValueChanged<String> onBuildChanged;
-  final ValueChanged<String> onHeightChanged;
-  final ValueChanged<String> onRoleChanged;
-
-  const _ViewerPanel({
-    required this.buildValue,
-    required this.heightValue,
-    required this.nameCtrl,
-    required this.roleValue,
-    required this.onBuildChanged,
-    required this.onHeightChanged,
-    required this.onRoleChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: const Color(0xFF0B0E1A),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white10),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 84,
-            height: 196,
-            decoration: BoxDecoration(
-              color: const Color(0xFF151C2E),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Icon(Icons.accessibility_new, size: 54, color: Color(0xFFFFD54F)),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Width/Build presets', style: TextStyle(fontSize: 10, color: Colors.white60)),
-                Wrap(
-                  spacing: 4,
-                  runSpacing: 4,
-                  children: ['Lean', 'Fit', 'Stout / Heavy', 'Muscular'].map((b) {
-                    return ChoiceChip(
-                      label: Text(b, style: const TextStyle(fontSize: 9.5)),
-                      selected: b == buildValue,
-                      visualDensity: VisualDensity.compact,
-                      onSelected: (_) => onBuildChanged(b),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 6),
-                const Text('Height', style: TextStyle(fontSize: 10, color: Colors.white60)),
-                Wrap(
-                  spacing: 4,
-                  children: ['Tall', 'Medium', 'Short'].map((h) {
-                    return ChoiceChip(
-                      label: Text(h, style: const TextStyle(fontSize: 9.5)),
-                      selected: h == heightValue,
-                      visualDensity: VisualDensity.compact,
-                      onSelected: (_) => onHeightChanged(h),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: nameCtrl,
-                  style: const TextStyle(fontSize: 12, color: Colors.white),
-                  decoration: const InputDecoration(
-                    isDense: true,
-                    labelText: 'Custom Name',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                DropdownButtonFormField<String>(
-                  value: roleValue,
-                  isDense: true,
-                  dropdownColor: const Color(0xFF13182A),
-                  decoration: const InputDecoration(
-                    isDense: true,
-                    labelText: 'Role / Archetype',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: ['Hero', 'Businessman', 'Farmer', 'Police', 'Doctor']
-                      .map((r) => DropdownMenuItem(value: r, child: Text(r, style: const TextStyle(fontSize: 12))))
-                      .toList(),
-                  onChanged: (v) {
-                    if (v != null) onRoleChanged(v);
-                  },
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ControlsPanel extends StatelessWidget {
-  final String base;
-  final String era;
-  final String role;
-  final String emotion;
-  final String ageScale;
-  final ValueChanged<String> onBase;
-  final ValueChanged<String> onEra;
-  final ValueChanged<String> onRole;
-  final ValueChanged<String> onEmotion;
-  final ValueChanged<String> onAgeScale;
-
-  const _ControlsPanel({
-    required this.base,
-    required this.era,
-    required this.role,
-    required this.emotion,
-    required this.ageScale,
-    required this.onBase,
-    required this.onEra,
-    required this.onRole,
-    required this.onEmotion,
-    required this.onAgeScale,
-  });
-
-  Widget _chipGroup(
-    String label,
-    List items,
-    String active,
-    ValueChanged<String> onPick,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(fontSize: 10, color: Colors.white60)),
-        const SizedBox(height: 4),
-        Wrap(
-          spacing: 4,
-          runSpacing: 4,
-          children: items.map((item) {
-            final labelText = item.toString();
-            return ChoiceChip(
-              label: Text(labelText, style: const TextStyle(fontSize: 9.5)),
-              selected: labelText == active,
-              visualDensity: VisualDensity.compact,
-              onSelected: (_) => onPick(labelText),
-            );
-          }).toList(),
-        ),
-        const SizedBox(height: 6),
-      ],
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: const Color(0xFF0B0E1A),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white10),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _chipGroup('Base', ['Men', 'Women', 'Kids: Boys', 'Kids: Girls', 'Animals', 'Fruits'], base, onBase),
-          _chipGroup('Era & Style', ['Traditional', 'Modern', 'Fantasy', 'Cyber', 'Vintage'], era, onEra),
-          _chipGroup('Profession / Role', ['Hero', 'Businessman', 'Farmer', 'Police', 'Doctor'], role, onRole),
-          _chipGroup('Emotion & Acting', ['Brave', 'Smiling / Joy', 'Angry', 'Crying', 'Thinking'], emotion, onEmotion),
-          _chipGroup('Age & Physical Scale', ['Adult (100% Fit)', 'Senior', 'Teen', 'Child / Kid'], ageScale, onAgeScale),
-        ],
-      ),
-    );
-  }
-}
+     
