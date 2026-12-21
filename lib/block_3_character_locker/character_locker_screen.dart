@@ -4,7 +4,7 @@ import 'templates_catalog_screen.dart';
 
 class CharacterLockerScreen extends StatefulWidget {
   final CharacterLockerState? initialState;
-  final ValueChanged<CharacterLockerState>? onSceneCastLocked;
+  final Function? onSceneCastLocked;
 
   const CharacterLockerScreen({
     super.key,
@@ -33,7 +33,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
   int _selectedOutfitIndex = 0;
   int _selectedTemplateIndex = 0;
 
-  final List> _cast = [
+  final List _cast = [
     {'name': 'Aarav (Hero)', 'sub': 'Male Adult', 'role': 'Hero', 'base': 'Men'},
     {'name': 'Meera (Heroine)', 'sub': 'Female Adult', 'role': 'Heroine', 'base': 'Women'},
     {'name': 'Kavin (Boy)', 'sub': 'Kid Boy', 'role': 'Explorer', 'base': 'Kids: Boys'},
@@ -41,7 +41,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     {'name': 'Sheru (Lion)', 'sub': 'Animal', 'role': 'Guardian', 'base': 'Animals'},
   ];
 
-  final List<String> _quickPresets = [
+  final List _quickPresets = [
     'Aarav',
     'Meera',
     'Kavin',
@@ -52,7 +52,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     'Police',
   ];
 
-  final List> _outfits = [
+  final List _outfits = [
     {'title': 'Coat Suit / Blazer', 'fit': 'Fits Man & Boy'},
     {'title': 'Traditional Kurta', 'fit': 'Fits Man & Boy'},
     {'title': 'Sherwani / Festive', 'fit': 'Fits Man & Boy'},
@@ -62,36 +62,42 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     {'title': 'Sports / Hoodie Set', 'fit': 'Fits Man & Boy'},
   ];
 
-  final List> _templates = [
+  final List _templates = [
     {
       'title': 'Village Morning',
       'meta': '6s • Pan Right',
-      'colors': [Color(0xFF3E2723), Color(0xFF1B5E20)],
+      'start': const Color(0xFF3E2723),
+      'end': const Color(0xFF1B5E20),
     },
     {
       'title': 'Forest Mist',
       'meta': '6s • Slow Zoom',
-      'colors': [Color(0xFF1B3B2B), Color(0xFF0D231B)],
+      'start': const Color(0xFF1B3B2B),
+      'end': const Color(0xFF0D231B),
     },
     {
       'title': 'Rainy Street',
       'meta': '6s • Dolly Push',
-      'colors': [Color(0xFF1A237E), Color(0xFF0D1333)],
+      'start': const Color(0xFF1A237E),
+      'end': const Color(0xFF0D1333),
     },
     {
       'title': 'Desert Dunes',
       'meta': '6s • Orbit Pan',
-      'colors': [Color(0xFF6D4C41), Color(0xFF3E2723)],
+      'start': const Color(0xFF6D4C41),
+      'end': const Color(0xFF3E2723),
     },
     {
       'title': 'Royal Hall',
       'meta': '6s • Crane Up',
-      'colors': [Color(0xFF4A148C), Color(0xFF1A0D2E)],
+      'start': const Color(0xFF4A148C),
+      'end': const Color(0xFF1A0D2E),
     },
     {
       'title': 'Space Station',
       'meta': '6s • Tilt Arc',
-      'colors': [Color(0xFF006064), Color(0xFF091628)],
+      'start': const Color(0xFF006064),
+      'end': const Color(0xFF091628),
     },
   ];
 
@@ -123,8 +129,12 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
   }
 
   void _lockSceneCast() {
-    final current = widget.initialState ?? CharacterLockerState(sceneNumber: _sceneNumber);
-    widget.onSceneCastLocked?.call(current);
+    final current =
+        widget.initialState ?? CharacterLockerState(sceneNumber: _sceneNumber);
+    final cb = widget.onSceneCastLocked;
+    if (cb != null) {
+      cb(current);
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Scene $_sceneNumber Cast Locked (${_cast.length} Characters)'),
@@ -136,7 +146,6 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
   @override
   Widget build(BuildContext context) {
     final active = _cast[_activeIndex];
-    final visibleTemplates = _templates.take(6).toList();
 
     return Scaffold(
       backgroundColor: const Color(0xFF070812),
@@ -147,7 +156,11 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
           children: [
             const Text(
               'Character Locker',
-              style: TextStyle(color: Color(0xFFE040FB), fontWeight: FontWeight.bold, fontSize: 17),
+              style: TextStyle(
+                color: Color(0xFFE040FB),
+                fontWeight: FontWeight.bold,
+                fontSize: 17,
+              ),
             ),
             const SizedBox(width: 8),
             Container(
@@ -157,7 +170,10 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: const Color(0xFFE040FB).withOpacity(0.5)),
               ),
-              child: Text('Scene $_sceneNumber Cast • 1500+ Assets', style: const TextStyle(fontSize: 10.5)),
+              child: Text(
+                'Scene $_sceneNumber Cast • 1500+ Assets',
+                style: const TextStyle(fontSize: 10.5),
+              ),
             ),
           ],
         ),
@@ -171,7 +187,10 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
               border: Border.all(color: const Color(0xFF40C4FF).withOpacity(0.45)),
             ),
             child: const Center(
-              child: Text('1,200 Credits', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+              child: Text(
+                '1,200 Credits',
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+              ),
             ),
           ),
         ],
@@ -224,7 +243,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                           onTap: () {
                             setState(() {
                               _activeIndex = i;
-                              _nameCtrl.text = item['name']!.split(' ').first;
+                              _nameCtrl.text = item['name'].toString().split(' ').first;
                             });
                           },
                           borderRadius: BorderRadius.circular(12),
@@ -245,11 +264,24 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                                 CircleAvatar(
                                   radius: 20,
                                   backgroundColor: const Color(0xFF283548),
-                                  child: Text('${i + 1}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                                  child: Text(
+                                    '${i + 1}',
+                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                  ),
                                 ),
                                 const SizedBox(height: 5),
-                                Text(item['name']!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Colors.white)),
-                                Text('• ${item['sub']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 9.5, color: Colors.white60)),
+                                Text(
+                                  item['name'].toString(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Colors.white),
+                                ),
+                                Text(
+                                  '• ${item['sub']}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 9.5, color: Colors.white60),
+                                ),
                               ],
                             ),
                           ),
@@ -274,7 +306,10 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                           hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
                           filled: true,
                           fillColor: const Color(0xFF0B0E1A),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: BorderSide.none,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -289,7 +324,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(color: Colors.white12),
                             ),
-                            child: Text(p, style: const TextStyle(fontSize: 10.5, color: Colors.white70)),
+                            child: Text(p.toString(), style: const TextStyle(fontSize: 10.5, color: Colors.white70)),
                           );
                         }).toList(),
                       ),
@@ -302,7 +337,6 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                   subtitle: 'CUSTOMIZATION (${active['role']} • ${active['sub']})',
                   child: LayoutBuilder(
                     builder: (context, constraints) {
-                      final isWide = constraints.maxWidth > 540;
                       final viewer = _ViewerPanel(
                         buildValue: _selectedBuild,
                         heightValue: _selectedHeight,
@@ -324,7 +358,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                         onEmotion: (v) => setState(() => _selectedEmotion = v),
                         onAgeScale: (v) => setState(() => _selectedAgeScale = v),
                       );
-                      if (isWide) {
+                      if (constraints.maxWidth > 540) {
                         return Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -350,10 +384,9 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                       Wrap(
                         spacing: 6,
                         children: ['MALE OUTFITS', 'FEMALE OUTFITS', 'KIDS OUTFITS'].map((tab) {
-                          final activeTab = tab == _outfitTab;
                           return ChoiceChip(
                             label: Text(tab, style: const TextStyle(fontSize: 10.5)),
-                            selected: activeTab,
+                            selected: tab == _outfitTab,
                             onSelected: (_) => setState(() => _outfitTab = tab),
                             selectedColor: const Color(0xFF7B1FA2),
                             backgroundColor: const Color(0xFF13182A),
@@ -379,7 +412,9 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                                 decoration: BoxDecoration(
                                   color: const Color(0xFF0E1322),
                                   borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: selected ? const Color(0xFF00E5FF) : Colors.white12),
+                                  border: Border.all(
+                                    color: selected ? const Color(0xFF00E5FF) : Colors.white12,
+                                  ),
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -390,12 +425,24 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                                           color: const Color(0xFF1C2338),
                                           borderRadius: BorderRadius.circular(8),
                                         ),
-                                        child: const Center(child: Icon(Icons.checkroom, color: Color(0xFF80DEEA))),
+                                        child: const Center(
+                                          child: Icon(Icons.checkroom, color: Color(0xFF80DEEA)),
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(height: 5),
-                                    Text(o['title']!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white)),
-                                    Text(o['fit']!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 9, color: Colors.white54)),
+                                    Text(
+                                      o['title'].toString(),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white),
+                                    ),
+                                    Text(
+                                      o['fit'].toString(),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontSize: 9, color: Colors.white54),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -414,10 +461,10 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                     height: 92,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
-                      itemCount: visibleTemplates.length + 1,
+                      itemCount: _templates.length + 1,
                       separatorBuilder: (_, __) => const SizedBox(width: 8),
                       itemBuilder: (context, i) {
-                        if (i == visibleTemplates.length) {
+                        if (i == _templates.length) {
                           return InkWell(
                             onTap: () {
                               Navigator.of(context).push(
@@ -433,12 +480,13 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(color: Colors.white24),
                               ),
-                              child: const Center(child: Text('All 1000+', style: TextStyle(fontSize: 11, color: Color(0xFF00E5FF)))),
+                              child: const Center(
+                                child: Text('All 1000+', style: TextStyle(fontSize: 11, color: Color(0xFF00E5FF))),
+                              ),
                             ),
                           );
                         }
-                        final t = visibleTemplates[i];
-                        final colors = t['colors'] as List<Color>;
+                        final t = _templates[i];
                         final selected = i == _selectedTemplateIndex;
                         return InkWell(
                           onTap: () => setState(() => _selectedTemplateIndex = i),
@@ -447,15 +495,29 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(10),
-                              gradient: LinearGradient(colors: colors),
-                              border: Border.all(color: selected ? const Color(0xFF00E5FF) : Colors.white12),
+                              gradient: LinearGradient(
+                                colors: [t['start'] as Color, t['end'] as Color],
+                              ),
+                              border: Border.all(
+                                color: selected ? const Color(0xFF00E5FF) : Colors.white12,
+                              ),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
-                                Text(t['title'] as String, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white)),
-                                Text(t['meta'] as String, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 9.5, color: Colors.white70)),
+                                Text(
+                                  t['title'].toString(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white),
+                                ),
+                                Text(
+                                  t['meta'].toString(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 9.5, color: Colors.white70),
+                                ),
                               ],
                             ),
                           ),
@@ -482,7 +544,9 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                   child: ElevatedButton.icon(
                     onPressed: _lockSceneCast,
                     icon: const Icon(Icons.lock, size: 18),
-                    label: Text('Save & Lock Scene $_sceneNumber Cast (${_cast.length} Characters Locked)'),
+                    label: Text(
+                      'Save & Lock Scene $_sceneNumber Cast (${_cast.length} Characters Locked)',
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.transparent,
                       shadowColor: Colors.transparent,
@@ -518,7 +582,10 @@ class _SectionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 0.4)),
+          Text(
+            title,
+            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 0.4),
+          ),
           if (subtitle != null) ...[
             const SizedBox(height: 2),
             Text(subtitle!, style: const TextStyle(fontSize: 9.5, color: Colors.white54)),
@@ -581,10 +648,9 @@ class _ViewerPanel extends StatelessWidget {
                   spacing: 4,
                   runSpacing: 4,
                   children: ['Lean', 'Fit', 'Stout / Heavy', 'Muscular'].map((b) {
-                    final sel = b == buildValue;
                     return ChoiceChip(
                       label: Text(b, style: const TextStyle(fontSize: 9.5)),
-                      selected: sel,
+                      selected: b == buildValue,
                       visualDensity: VisualDensity.compact,
                       onSelected: (_) => onBuildChanged(b),
                     );
@@ -595,10 +661,9 @@ class _ViewerPanel extends StatelessWidget {
                 Wrap(
                   spacing: 4,
                   children: ['Tall', 'Medium', 'Short'].map((h) {
-                    final sel = h == heightValue;
                     return ChoiceChip(
                       label: Text(h, style: const TextStyle(fontSize: 9.5)),
-                      selected: sel,
+                      selected: h == heightValue,
                       visualDensity: VisualDensity.compact,
                       onSelected: (_) => onHeightChanged(h),
                     );
@@ -665,7 +730,12 @@ class _ControlsPanel extends StatelessWidget {
     required this.onAgeScale,
   });
 
-  Widget _chipGroup(String label, List<String> items, String active, ValueChanged<String> onPick) {
+  Widget _chipGroup(
+    String label,
+    List items,
+    String active,
+    ValueChanged<String> onPick,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -675,12 +745,12 @@ class _ControlsPanel extends StatelessWidget {
           spacing: 4,
           runSpacing: 4,
           children: items.map((item) {
-            final sel = item == active;
+            final labelText = item.toString();
             return ChoiceChip(
-              label: Text(item, style: const TextStyle(fontSize: 9.5)),
-              selected: sel,
+              label: Text(labelText, style: const TextStyle(fontSize: 9.5)),
+              selected: labelText == active,
               visualDensity: VisualDensity.compact,
-              onSelected: (_) => onPick(item),
+              onSelected: (_) => onPick(labelText),
             );
           }).toList(),
         ),
