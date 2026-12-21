@@ -1,24 +1,8 @@
 import 'package:flutter/material.dart';
 
-class SceneTemplateEntry {
-  final String id;
-  final String title;
-  final String category;
-  final String motion;
-  final String duration;
-
-  const SceneTemplateEntry({
-    required this.id,
-    required this.title,
-    required this.category,
-    required this.motion,
-    required this.duration,
-  });
-}
-
 class TemplatesCatalogScreen extends StatefulWidget {
   final String? selectedTemplateId;
-  final void Function(SceneTemplateEntry)? onTemplateSelected;
+  final Function? onTemplateSelected;
 
   const TemplatesCatalogScreen({
     super.key,
@@ -34,7 +18,7 @@ class _TemplatesCatalogScreenState extends State<TemplatesCatalogScreen> {
   final TextEditingController _searchCtrl = TextEditingController();
   String _selectedCategory = 'All';
 
-  static const List<String> _categories = [
+  final List _categories = [
     'All',
     'Village',
     'Forest',
@@ -54,7 +38,7 @@ class _TemplatesCatalogScreenState extends State<TemplatesCatalogScreen> {
     'Winter',
   ];
 
-  static const List<String> _motions = [
+  final List _motions = [
     'Pan Right',
     'Slow Zoom',
     'Dolly Push',
@@ -63,27 +47,25 @@ class _TemplatesCatalogScreenState extends State<TemplatesCatalogScreen> {
     'Tilt Arc',
   ];
 
-  late final List<SceneTemplateEntry> _allTemplates = _buildTemplates();
+  final List _allTemplates = [];
 
-  static List<SceneTemplateEntry> _buildTemplates() {
-    final List<SceneTemplateEntry> items = [];
-    final List<String> sceneCategories = _categories.skip(1).toList();
-    for (int c = 0; c < sceneCategories.length; c++) {
-      final String cat = sceneCategories[c];
-      for (int i = 1; i <= 64; i++) {
-        final String motion = _motions[(c + i) % _motions.length];
-        items.add(
-          SceneTemplateEntry(
-            id: '${cat.toLowerCase()}_$i',
-            title: '$cat Scene $i',
-            category: cat,
-            motion: motion,
-            duration: '6s',
-          ),
-        );
+  @override
+  void initState() {
+    super.initState();
+    final sceneCategories = _categories.skip(1).toList();
+    for (var c = 0; c < sceneCategories.length; c++) {
+      final cat = sceneCategories[c].toString();
+      for (var i = 1; i <= 64; i++) {
+        final motion = _motions[(c + i) % _motions.length].toString();
+        _allTemplates.add({
+          'id': '${cat.toLowerCase()}_$i',
+          'title': '$cat Scene $i',
+          'category': cat,
+          'motion': motion,
+          'duration': '6s',
+        });
       }
     }
-    return items;
   }
 
   @override
@@ -92,22 +74,29 @@ class _TemplatesCatalogScreenState extends State<TemplatesCatalogScreen> {
     super.dispose();
   }
 
-  List<SceneTemplateEntry> get _filteredTemplates {
-    final String q = _searchCtrl.text.trim().toLowerCase();
-    return _allTemplates.where((SceneTemplateEntry tpl) {
-      final bool matchesCategory =
-          _selectedCategory == 'All' || tpl.category == _selectedCategory;
-      final bool matchesQuery = q.isEmpty ||
-          tpl.title.toLowerCase().contains(q) ||
-          tpl.category.toLowerCase().contains(q) ||
-          tpl.motion.toLowerCase().contains(q);
-      return matchesCategory && matchesQuery;
-    }).toList();
+  List _getFilteredTemplates() {
+    final q = _searchCtrl.text.trim().toLowerCase();
+    final out = [];
+    for (final tpl in _allTemplates) {
+      final title = tpl['title'].toString();
+      final category = tpl['category'].toString();
+      final motion = tpl['motion'].toString();
+      final matchesCategory =
+          _selectedCategory == 'All' || category == _selectedCategory;
+      final matchesQuery = q.isEmpty ||
+          title.toLowerCase().contains(q) ||
+          category.toLowerCase().contains(q) ||
+          motion.toLowerCase().contains(q);
+      if (matchesCategory && matchesQuery) {
+        out.add(tpl);
+      }
+    }
+    return out;
   }
 
   @override
   Widget build(BuildContext context) {
-    final List<SceneTemplateEntry> templates = _filteredTemplates;
+    final templates = _getFilteredTemplates();
 
     return Scaffold(
       backgroundColor: const Color(0xFF070812),
@@ -143,9 +132,9 @@ class _TemplatesCatalogScreenState extends State<TemplatesCatalogScreen> {
               scrollDirection: Axis.horizontal,
               itemCount: _categories.length,
               separatorBuilder: (_, __) => const SizedBox(width: 6),
-              itemBuilder: (BuildContext context, int index) {
-                final String cat = _categories[index];
-                final bool selected = cat == _selectedCategory;
+              itemBuilder: (context, index) {
+                final cat = _categories[index].toString();
+                final selected = cat == _selectedCategory;
                 return ChoiceChip(
                   label: Text(cat, style: const TextStyle(fontSize: 11.5)),
                   selected: selected,
@@ -168,13 +157,17 @@ class _TemplatesCatalogScreenState extends State<TemplatesCatalogScreen> {
                 childAspectRatio: 1.38,
               ),
               itemCount: templates.length,
-              itemBuilder: (BuildContext context, int index) {
-                final SceneTemplateEntry tpl = templates[index];
-                final bool isSelected = tpl.id == widget.selectedTemplateId;
+              itemBuilder: (context, index) {
+                final tpl = templates[index];
+                final id = tpl['id'].toString();
+                final title = tpl['title'].toString();
+                final category = tpl['category'].toString();
+                final motion = tpl['motion'].toString();
+                final duration = tpl['duration'].toString();
+                final isSelected = id == widget.selectedTemplateId;
                 return InkWell(
                   onTap: () {
-                    final void Function(SceneTemplateEntry)? cb =
-                        widget.onTemplateSelected;
+                    final cb = widget.onTemplateSelected;
                     if (cb != null) {
                       cb(tpl);
                     }
@@ -191,9 +184,7 @@ class _TemplatesCatalogScreenState extends State<TemplatesCatalogScreen> {
                         end: Alignment.bottomRight,
                       ),
                       border: Border.all(
-                        color: isSelected
-                            ? const Color(0xFF00E5FF)
-                            : Colors.white12,
+                        color: isSelected ? const Color(0xFF00E5FF) : Colors.white12,
                         width: isSelected ? 2 : 1,
                       ),
                     ),
@@ -209,7 +200,7 @@ class _TemplatesCatalogScreenState extends State<TemplatesCatalogScreen> {
                               size: 20,
                             ),
                             Text(
-                              tpl.duration,
+                              duration,
                               style: const TextStyle(
                                 color: Colors.white70,
                                 fontSize: 11,
@@ -220,7 +211,7 @@ class _TemplatesCatalogScreenState extends State<TemplatesCatalogScreen> {
                         ),
                         const Spacer(),
                         Text(
-                          tpl.title,
+                          title,
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -230,7 +221,7 @@ class _TemplatesCatalogScreenState extends State<TemplatesCatalogScreen> {
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          '${tpl.category} • ${tpl.motion}',
+                          '$category • $motion',
                           style: const TextStyle(color: Colors.white70, fontSize: 10.5),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
