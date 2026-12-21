@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class CharacterLockerCatalog {
-  static const List<String> quickPresets = [
+  static const List quickPresets = [
     'Aarav',
     'Meera',
     'Kavin',
@@ -12,7 +12,7 @@ class CharacterLockerCatalog {
     'Police',
   ];
 
-  static const List<String> roleCatalog = [
+  static const List roleCatalog = [
     'Hero',
     'Heroine',
     'Villager',
@@ -30,7 +30,7 @@ class CharacterLockerCatalog {
     'Pilot',
   ];
 
-  static const List> outfits = [
+  static const List outfits = [
     {'title': 'Coat Suit / Blazer', 'fit': 'Fits Man & Boy'},
     {'title': 'Traditional Kurta', 'fit': 'Fits Man & Boy'},
     {'title': 'Sherwani / Festive', 'fit': 'Fits Man & Boy'},
@@ -40,7 +40,7 @@ class CharacterLockerCatalog {
     {'title': 'Sports / Hoodie Set', 'fit': 'Fits Man & Boy'},
   ];
 
-  static final List> templates = [
+  static final List templates = [
     {
       'title': 'Village Morning',
       'meta': '6s • Pan Right',
@@ -79,24 +79,38 @@ class CharacterLockerCatalog {
     },
   ];
 
-  static List<String> filterPresets(String query) {
+  static List filterPresets(String query) {
     final q = query.trim().toLowerCase();
-    if (q.isEmpty) return List<String>.from(quickPresets);
-    return quickPresets.where((p) => p.toLowerCase().contains(q)).toList();
+    if (q.isEmpty) return List.from(quickPresets);
+    final out = [];
+    for (final item in quickPresets) {
+      final text = item.toString();
+      if (text.toLowerCase().contains(q)) {
+        out.add(text);
+      }
+    }
+    return out;
   }
 
-  static List<String> filterRoles(String query, String fallbackRole) {
+  static List filterRoles(String query, String fallbackRole) {
     final q = query.trim().toLowerCase();
-    if (q.isEmpty) return List<String>.from(roleCatalog);
-    final matches = roleCatalog.where((r) => r.toLowerCase().contains(q)).toList();
-    return matches.isEmpty ? [fallbackRole] : matches;
+    if (q.isEmpty) return List.from(roleCatalog);
+    final out = [];
+    for (final item in roleCatalog) {
+      final text = item.toString();
+      if (text.toLowerCase().contains(q)) {
+        out.add(text);
+      }
+    }
+    return out.isEmpty ? [fallbackRole] : out;
   }
 
   static String detectRoleFromPreset(String preset, String fallbackRole) {
     final lower = preset.toLowerCase();
     for (final role in roleCatalog) {
-      if (lower.contains(role.toLowerCase())) {
-        return role;
+      final r = role.toString();
+      if (lower.contains(r.toLowerCase())) {
+        return r;
       }
     }
     return fallbackRole;
