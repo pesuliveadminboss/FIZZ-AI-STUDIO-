@@ -1,11 +1,9 @@
 import 'character_models.dart';
 
-/// Generates 500+ unique Kids (Girls) character roles dynamically using
-/// Era/Style x Mood/Acting x Base Profession combinations.
 class KidsGirlsRolesData {
   static const double defaultKidScale = 0.65;
 
-  static const List<String> baseProfessions = [
+  static const List baseProfessions = [
     'Princess',
     'Scientist Kid',
     'Dancer',
@@ -22,7 +20,7 @@ class KidsGirlsRolesData {
     'Doctor Kid',
   ];
 
-  static const List<String> eraStyles = [
+  static const List eraStyles = [
     'Village',
     'Modern',
     'Royal',
@@ -31,7 +29,7 @@ class KidsGirlsRolesData {
     'Vintage',
   ];
 
-  static const List<String> moods = [
+  static const List moods = [
     'Brave',
     'Smiling',
     'Serious',
@@ -40,8 +38,8 @@ class KidsGirlsRolesData {
     'Determined',
   ];
 
-  static List<String> getAllRoles() {
-    final List<String> roles = [];
+  static List getAllRoles() {
+    final roles = [];
     for (final era in eraStyles) {
       for (final profession in baseProfessions) {
         for (final mood in moods) {
@@ -52,16 +50,21 @@ class KidsGirlsRolesData {
     return roles;
   }
 
-  static List<String> search(String query, {int limit = 60}) {
+  static List search(String query, {int limit = 60}) {
     final q = query.trim().toLowerCase();
     final all = getAllRoles();
     if (q.isEmpty) {
       return all.take(limit).toList();
     }
-    return all
-        .where((role) => role.toLowerCase().contains(q))
-        .take(limit)
-        .toList();
+    final filtered = [];
+    for (final role in all) {
+      final text = role.toString();
+      if (text.toLowerCase().contains(q)) {
+        filtered.add(text);
+        if (filtered.length >= limit) break;
+      }
+    }
+    return filtered;
   }
 
   static CharacterEraStyle detectEraStyle(String roleName) {
