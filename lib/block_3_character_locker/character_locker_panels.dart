@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'character_locker_catalog.dart';
+import 'locker_360_viewer.dart';
 
 class LockerSectionCard extends StatelessWidget {
   final String title;
@@ -253,6 +254,7 @@ class SceneTemplatePreviewCard extends StatelessWidget {
     );
   }
 }
+
 class _ProceduralScenePainter extends CustomPainter {
   final String sceneType;
   const _ProceduralScenePainter({required this.sceneType});
@@ -382,7 +384,6 @@ class OutfitPreviewCard extends StatelessWidget {
     );
   }
 }
-
 class _OutfitArtPainter extends CustomPainter {
   final String style;
   final Color primaryColor;
@@ -415,7 +416,7 @@ class _OutfitArtPainter extends CustomPainter {
       old.style != style || old.primaryColor != primaryColor || old.accentColor != accentColor;
 }
 
-class LockerViewerPanel extends StatelessWidget {
+class LockerViewerPanel extends StatefulWidget {
   final String buildValue;
   final String heightValue;
   final TextEditingController nameCtrl;
@@ -460,13 +461,38 @@ class LockerViewerPanel extends StatelessWidget {
   });
 
   @override
+  State<LockerViewerPanel> createState() => _LockerViewerPanelState();
+}
+
+class _LockerViewerPanelState extends State<LockerViewerPanel> {
+  bool _showRig2D = false;
+
+  Color _resolveAccent() {
+    if (widget.outfitColor != null) return widget.outfitColor!;
+    if (widget.eraValue == 'Cyber') return const Color(0xFF00E5FF);
+    if (widget.eraValue == 'Fantasy') return const Color(0xFFBA68C8);
+    return const Color(0xFFFFB300);
+  }
+
+  String _resolveVfxLabel() {
+    if (widget.beastHeadKey != 'none') return '${widget.beastHeadKey.toUpperCase()} AURA';
+    if (widget.outfitTitle != null && widget.outfitTitle!.isNotEmpty) {
+      return '${widget.outfitTitle!} FX';
+    }
+    return '${widget.eraValue} ${widget.emotionValue}';
+  }
+
+  @override
   Widget build(BuildContext context) {
     final options = [];
-    for (final item in roleOptions) {
+    for (final item in widget.roleOptions) {
       final text = item.toString();
       if (!options.contains(text)) options.add(text);
     }
-    if (!options.contains(roleValue)) options.insert(0, roleValue);
+    if (!options.contains(widget.roleValue)) options.insert(0, widget.roleValue);
+
+    final charName = widget.nameCtrl.text.trim().isEmpty ? widget.baseValue : widget.nameCtrl.text.trim();
+    final accent = _resolveAccent();
 
     return Container(
       padding: const EdgeInsets.all(10),
@@ -475,169 +501,160 @@ class LockerViewerPanel extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white10),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: 98,
-            height: 234,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFF1A2440), Color(0xFF0C1120)],
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '${widget.ethnicityKey.toUpperCase()} • ${widget.roleValue}',
+                style: const TextStyle(fontSize: 10.5, color: Color(0xFF80DEEA), fontWeight: FontWeight.w700),
               ),
-              border: Border.all(color: const Color(0xFF00E5FF).withOpacity(0.35)),
-            ),
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    '$ethnicityKey • $roleValue',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 8.5, color: Color(0xFF80DEEA), fontWeight: FontWeight.w600),
-                  ),
-                ),
-                Expanded(
-                  child: CustomPaint(
-                    painter: _LiveCharacterPainter(
-                      base: baseValue,
-                      era: eraValue,
-                      role: roleValue,
-                      emotion: emotionValue,
-                      buildPreset: buildValue,
-                      heightPreset: heightValue,
-                      skinColor: CharacterLockerCatalog.skinColorForKey(skinToneKey),
-                      ethnicityKey: ethnicityKey,
-                      beastHeadKey: beastHeadKey,
-                      outfitColor: outfitColor,
-                      outfitStyle: outfitStyle,
-                    ),
-                  ),
-                ),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 3),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF131B30),
-                    borderRadius: BorderRadius.vertical(bottom: Radius.circular(11)),
-                  ),
-                  child: Text(
-                    beastHeadKey == 'none' ? (outfitTitle ?? emotionValue) : 'Beast: $beastHeadKey',
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 8.5, color: Colors.white70),
-                  ),
-                ),
-              ],
-            ),
+              ChoiceChip(
+                label: Text(_showRig2D ? 'Switch 360° VFX' : '2D Rig', style: const TextStyle(fontSize: 10)),
+                selected: _showRig2D,
+                visualDensity: VisualDensity.compact,
+                onSelected: (v) => setState(() => _showRig2D = v),
+              ),
+            ],
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Width/Build presets', style: TextStyle(fontSize: 10, color: Colors.white60)),
-                Wrap(
-                  spacing: 4,
-                  runSpacing: 4,
-                  children: ['Lean', 'Fit', 'Stout / Heavy', 'Muscular'].map((b) {
-                    return ChoiceChip(
-                      label: Text(b, style: const TextStyle(fontSize: 9.5)),
-                      selected: b == buildValue,
-                      visualDensity: VisualDensity.compact,
-                      onSelected: (_) => onBuildChanged(b),
-                    );
-                  }).toList(),
+          const SizedBox(height: 8),
+          if (!_showRig2D)
+            Locker360Viewer(
+              characterName: charName,
+              roleTitle: widget.roleValue,
+              ethnicity: widget.ethnicityKey,
+              beastMode: widget.beastHeadKey,
+              outfitName: widget.outfitTitle ?? widget.eraValue,
+              vfxTemplate: _resolveVfxLabel(),
+              accentColor: accent,
+            )
+          else
+            Container(
+              height: 250,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF1A2440), Color(0xFF0C1120)],
                 ),
-                const SizedBox(height: 6),
-                const Text('Height', style: TextStyle(fontSize: 10, color: Colors.white60)),
-                Wrap(
-                  spacing: 4,
-                  children: ['Tall', 'Medium', 'Short'].map((h) {
-                    return ChoiceChip(
-                      label: Text(h, style: const TextStyle(fontSize: 9.5)),
-                      selected: h == heightValue,
-                      visualDensity: VisualDensity.compact,
-                      onSelected: (_) => onHeightChanged(h),
-                    );
-                  }).toList(),
+                border: Border.all(color: accent.withOpacity(0.45)),
+              ),
+              child: CustomPaint(
+                painter: _LiveCharacterPainter(
+                  base: widget.baseValue,
+                  era: widget.eraValue,
+                  role: widget.roleValue,
+                  emotion: widget.emotionValue,
+                  buildPreset: widget.buildValue,
+                  heightPreset: widget.heightValue,
+                  skinColor: CharacterLockerCatalog.skinColorForKey(widget.skinToneKey),
+                  ethnicityKey: widget.ethnicityKey,
+                  beastHeadKey: widget.beastHeadKey,
+                  outfitColor: widget.outfitColor,
+                  outfitStyle: widget.outfitStyle,
                 ),
-                const SizedBox(height: 6),
-                const Text('Skin Tone', style: TextStyle(fontSize: 10, color: Colors.white60)),
-                const SizedBox(height: 4),
-                Wrap(
-                  spacing: 6,
-                  children: CharacterLockerCatalog.skinTones.map((tone) {
-                    final map = tone as Map;
-                    final key = map['key'].toString();
-                    final label = map['label'].toString();
-                    final color = (map['color'] as Color?) ?? const Color(0xFFD89B6C);
-                    final isSelected = key == skinToneKey;
-                    return InkWell(
-                      onTap: () => onSkinToneChanged(key),
-                      borderRadius: BorderRadius.circular(14),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFF1A2B45) : const Color(0xFF121727),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: isSelected ? const Color(0xFF00E5FF) : Colors.white24),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(width: 11, height: 11, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-                            const SizedBox(width: 4),
-                            Text(label, style: const TextStyle(fontSize: 9.5, color: Colors.white)),
-                          ],
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: nameCtrl,
-                  style: const TextStyle(fontSize: 12, color: Colors.white),
-                  decoration: const InputDecoration(isDense: true, labelText: 'Custom Name', border: OutlineInputBorder()),
-                ),
-                const SizedBox(height: 6),
-                DropdownButtonFormField(
-                  value: roleValue,
-                  isDense: true,
-                  dropdownColor: const Color(0xFF13182A),
-                  decoration: const InputDecoration(isDense: true, labelText: 'Role / Archetype (100+)', border: OutlineInputBorder()),
-                  items: options
-                      .map((r) => DropdownMenuItem(value: r.toString(), child: Text(r.toString(), style: const TextStyle(fontSize: 12))))
-                      .toList(),
-                  onChanged: (v) {
-                    if (v != null) onRoleChanged(v.toString());
-                  },
-                ),
-                if (onContinueSave != null) ...[
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: onContinueSave,
-                      icon: const Icon(Icons.arrow_forward, size: 15),
-                      label: const Text('Save & Continue Next', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF00ACC1),
-                        foregroundColor: Colors.white,
-                        visualDensity: VisualDensity.compact,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
+              ),
             ),
+          const SizedBox(height: 12),
+          const Text('Width/Build presets', style: TextStyle(fontSize: 10, color: Colors.white60)),
+          Wrap(
+            spacing: 4,
+            runSpacing: 4,
+            children: ['Lean', 'Fit', 'Stout / Heavy', 'Muscular'].map((b) {
+              return ChoiceChip(
+                label: Text(b, style: const TextStyle(fontSize: 9.5)),
+                selected: b == widget.buildValue,
+                visualDensity: VisualDensity.compact,
+                onSelected: (_) => widget.onBuildChanged(b),
+              );
+            }).toList(),
           ),
+          const SizedBox(height: 6),
+          const Text('Height', style: TextStyle(fontSize: 10, color: Colors.white60)),
+          Wrap(
+            spacing: 4,
+            children: ['Tall', 'Medium', 'Short'].map((h) {
+              return ChoiceChip(
+                label: Text(h, style: const TextStyle(fontSize: 9.5)),
+                selected: h == widget.heightValue,
+                visualDensity: VisualDensity.compact,
+                onSelected: (_) => widget.onHeightChanged(h),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 6),
+          const Text('Skin Tone', style: TextStyle(fontSize: 10, color: Colors.white60)),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            children: CharacterLockerCatalog.skinTones.map((tone) {
+              final map = tone as Map;
+              final key = map['key'].toString();
+              final label = map['label'].toString();
+              final color = (map['color'] as Color?) ?? const Color(0xFFD89B6C);
+              final isSelected = key == widget.skinToneKey;
+              return InkWell(
+                onTap: () => widget.onSkinToneChanged(key),
+                borderRadius: BorderRadius.circular(14),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: isSelected ? const Color(0xFF1A2B45) : const Color(0xFF121727),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: isSelected ? const Color(0xFF00E5FF) : Colors.white24),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(width: 11, height: 11, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+                      const SizedBox(width: 4),
+                      Text(label, style: const TextStyle(fontSize: 9.5, color: Colors.white)),
+                    ],
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: widget.nameCtrl,
+            onChanged: (_) => setState(() {}),
+            style: const TextStyle(fontSize: 12, color: Colors.white),
+            decoration: const InputDecoration(isDense: true, labelText: 'Custom Name', border: OutlineInputBorder()),
+          ),
+          const SizedBox(height: 8),
+          DropdownButtonFormField(
+            value: widget.roleValue,
+            isDense: true,
+            dropdownColor: const Color(0xFF13182A),
+            decoration: const InputDecoration(isDense: true, labelText: 'Role / Archetype (100+)', border: OutlineInputBorder()),
+            items: options
+                .map((r) => DropdownMenuItem(value: r.toString(), child: Text(r.toString(), style: const TextStyle(fontSize: 12))))
+                .toList(),
+            onChanged: (v) {
+              if (v != null) widget.onRoleChanged(v.toString());
+            },
+          ),
+          if (widget.onContinueSave != null) ...[
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: widget.onContinueSave,
+                icon: const Icon(Icons.arrow_forward, size: 15),
+                label: const Text('Save & Continue Next', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF00ACC1),
+                  foregroundColor: Colors.white,
+                  visualDensity: VisualDensity.compact,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -694,7 +711,6 @@ class _LiveCharacterPainter extends CustomPainter {
     final topY = size.height * (1.0 - hScale) * 0.4 + 14;
     final outfitPaint = Paint()..color = _defaultOutfitColor();
 
-    // Head / Beast Head on Human Body
     if (beastHeadKey == 'lion' || beastHeadKey == 'tiger') {
       final maneColor = beastHeadKey == 'lion' ? const Color(0xFF6D4C41) : const Color(0xFFE65100);
       canvas.drawCircle(Offset(cx, topY + 20), 22, Paint()..color = maneColor);
@@ -719,12 +735,10 @@ class _LiveCharacterPainter extends CustomPainter {
       canvas.drawOval(Rect.fromCenter(center: Offset(cx, topY + 20), width: headW * 2, height: 32), Paint()..color = skinColor);
     }
 
-    // Eyes
     final eyeColor = emotion == 'Angry' ? const Color(0xFFFF5252) : const Color(0xFF111111);
     canvas.drawCircle(Offset(cx - 5, topY + 21), 2, Paint()..color = eyeColor);
     canvas.drawCircle(Offset(cx + 5, topY + 21), 2, Paint()..color = eyeColor);
 
-    // Human Torso
     final torsoW = 34 * wScale;
     final torsoH = (outfitStyle == 'saree' ? 74 : 58) * hScale;
     canvas.drawRRect(
@@ -735,7 +749,6 @@ class _LiveCharacterPainter extends CustomPainter {
       outfitPaint,
     );
 
-    // Arms
     final armW = 8.5 * wScale;
     canvas.drawRRect(
       RRect.fromRectAndRadius(Rect.fromLTWH(cx - torsoW / 2 - armW - 2, topY + 40, armW, torsoH * 0.75), const Radius.circular(4)),
@@ -746,7 +759,6 @@ class _LiveCharacterPainter extends CustomPainter {
       outfitPaint,
     );
 
-    // Legs
     final legTop = topY + 38 + torsoH;
     final legH = (size.height - legTop - 12).clamp(14.0, 56.0);
     final legPaint = Paint()..color = const Color(0xFF263238);
@@ -768,6 +780,7 @@ class _LiveCharacterPainter extends CustomPainter {
       old.outfitColor != outfitColor ||
       old.outfitStyle != outfitStyle;
 }
+
 class LockerControlsPanel extends StatelessWidget {
   final String base;
   final String era;
