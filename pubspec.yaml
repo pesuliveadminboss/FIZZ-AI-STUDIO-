@@ -1,15 +1,17 @@
-name: fizz_ai_studio
-description: Personal AI story to video studio workbench.
+name: pesu_live_app
+description: Flutter app with Character Locker, 360/3D viewer, VFX, and future AI voice/studio blocks.
 publish_to: "none"
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
-  sdk: ">=3.3.0 <4.0.0"
+  sdk: ">=3.0.0 <4.0.0"
 
 dependencies:
   flutter:
     sdk: flutter
+  cupertino_icons: ^1.0.8
   provider: ^6.1.2
+  model_viewer_plus: ^1.7.0
 
 dev_dependencies:
   flutter_test:
@@ -18,4 +20,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  
+  assets:
+    - assets/3d/
+    - assets/characters/
+    - assets/outfits/
+    - assets/vfx/
+    - docs/webspec.yaml
+    
