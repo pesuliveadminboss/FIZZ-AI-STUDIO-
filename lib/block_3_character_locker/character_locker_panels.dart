@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'character_locker_catalog.dart';
 
 class LockerSectionCard extends StatelessWidget {
   final String title;
@@ -425,6 +426,7 @@ class LockerViewerPanel extends StatelessWidget {
   final String baseValue;
   final String eraValue;
   final String emotionValue;
+  final String skinToneKey;
   final Color? outfitColor;
   final String? outfitStyle;
   final String? outfitTitle;
@@ -432,6 +434,8 @@ class LockerViewerPanel extends StatelessWidget {
   final Function onBuildChanged;
   final Function onHeightChanged;
   final Function onRoleChanged;
+  final Function onSkinToneChanged;
+  final VoidCallback? onContinueSave;
 
   const LockerViewerPanel({
     super.key,
@@ -442,6 +446,7 @@ class LockerViewerPanel extends StatelessWidget {
     this.baseValue = 'Men',
     this.eraValue = 'Traditional',
     this.emotionValue = 'Brave',
+    this.skinToneKey = 'brown',
     this.outfitColor,
     this.outfitStyle,
     this.outfitTitle,
@@ -449,6 +454,8 @@ class LockerViewerPanel extends StatelessWidget {
     required this.onBuildChanged,
     required this.onHeightChanged,
     required this.onRoleChanged,
+    required this.onSkinToneChanged,
+    this.onContinueSave,
   });
 
   @override
@@ -476,7 +483,7 @@ class LockerViewerPanel extends StatelessWidget {
         children: [
           Container(
             width: 98,
-            height: 214,
+            height: 234,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               gradient: const LinearGradient(
@@ -510,6 +517,7 @@ class LockerViewerPanel extends StatelessWidget {
                       emotion: emotionValue,
                       buildPreset: buildValue,
                       heightPreset: heightValue,
+                      skinColor: CharacterLockerCatalog.skinColorForKey(skinToneKey),
                       outfitColor: outfitColor,
                       outfitStyle: outfitStyle,
                     ),
@@ -571,6 +579,51 @@ class LockerViewerPanel extends StatelessWidget {
                   }).toList(),
                 ),
                 const SizedBox(height: 6),
+                const Text(
+                  'Skin Tone',
+                  style: TextStyle(fontSize: 10, color: Colors.white60),
+                ),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 6,
+                  children: CharacterLockerCatalog.skinTones.map((tone) {
+                    final map = tone as Map;
+                    final key = map['key'].toString();
+                    final label = map['label'].toString();
+                    final color = (map['color'] as Color?) ?? const Color(0xFFD89B6C);
+                    final isSelected = key == skinToneKey;
+                    return InkWell(
+                      onTap: () => onSkinToneChanged(key),
+                      borderRadius: BorderRadius.circular(14),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: isSelected ? const Color(0xFF1A2B45) : const Color(0xFF121727),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: isSelected ? const Color(0xFF00E5FF) : Colors.white24,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 11,
+                              height: 11,
+                              decoration: BoxDecoration(
+                                color: color,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(label, style: const TextStyle(fontSize: 9.5, color: Colors.white)),
+                          ],
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 6),
                 TextField(
                   controller: nameCtrl,
                   style: const TextStyle(fontSize: 12, color: Colors.white),
@@ -587,7 +640,7 @@ class LockerViewerPanel extends StatelessWidget {
                   dropdownColor: const Color(0xFF13182A),
                   decoration: const InputDecoration(
                     isDense: true,
-                    labelText: 'Role / Archetype',
+                    labelText: 'Role / Archetype (100+)',
                     border: OutlineInputBorder(),
                   ),
                   items: options
@@ -602,6 +655,25 @@ class LockerViewerPanel extends StatelessWidget {
                     if (v != null) onRoleChanged(v.toString());
                   },
                 ),
+                if (onContinueSave != null) ...[
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: onContinueSave,
+                      icon: const Icon(Icons.arrow_forward, size: 15),
+                      label: const Text(
+                        'Save & Continue Next',
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF00ACC1),
+                        foregroundColor: Colors.white,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -618,6 +690,7 @@ class _LiveCharacterPainter extends CustomPainter {
   final String emotion;
   final String buildPreset;
   final String heightPreset;
+  final Color skinColor;
   final Color? outfitColor;
   final String? outfitStyle;
 
@@ -628,6 +701,7 @@ class _LiveCharacterPainter extends CustomPainter {
     required this.emotion,
     required this.buildPreset,
     required this.heightPreset,
+    required this.skinColor,
     this.outfitColor,
     this.outfitStyle,
   });
@@ -670,10 +744,8 @@ class _LiveCharacterPainter extends CustomPainter {
       return;
     }
 
-    final skinColor = base == 'Animals'
-        ? const Color(0xFFD99B52)
-        : const Color(0xFFF1C29B);
-    final skinPaint = Paint()..color = skinColor;
+    final effectiveSkin = base == 'Animals' ? const Color(0xFFD99B52) : skinColor;
+    final skinPaint = Paint()..color = effectiveSkin;
 
     canvas.drawCircle(Offset(cx, topY + 20), 15, skinPaint);
 
@@ -755,6 +827,7 @@ class _LiveCharacterPainter extends CustomPainter {
         old.emotion != emotion ||
         old.buildPreset != buildPreset ||
         old.heightPreset != heightPreset ||
+        old.skinColor != skinColor ||
         old.outfitColor != outfitColor ||
         old.outfitStyle != outfitStyle;
   }
@@ -819,6 +892,10 @@ class LockerControlsPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final visibleRoles = roleOptions.length > 12
+        ? roleOptions.sublist(0, 12)
+        : roleOptions;
+
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
@@ -841,7 +918,7 @@ class LockerControlsPanel extends StatelessWidget {
             era,
             onEra,
           ),
-          _chipGroup('Profession / Role', roleOptions, role, onRole),
+          _chipGroup('Profession / Role (Top Matches)', visibleRoles, role, onRole),
           _chipGroup(
             'Emotion & Acting',
             ['Brave', 'Smiling / Joy', 'Angry', 'Crying', 'Thinking'],
@@ -859,3 +936,4 @@ class LockerControlsPanel extends StatelessWidget {
     );
   }
 }
+                   
