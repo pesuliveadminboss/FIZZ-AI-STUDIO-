@@ -20,7 +20,7 @@ class CharacterLockerScreen extends StatefulWidget {
 
 class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
   final TextEditingController _searchCtrl = TextEditingController();
-  final TextEditingController _nameCtrl = TextEditingController(text: 'Aarav');
+  final TextEditingController _nameCtrl = TextEditingController(text: 'Character 1');
 
   late int _sceneNumber;
   int _activeIndex = 0;
@@ -34,16 +34,22 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
   String _selectedAgeScale = 'Adult (100% Fit)';
   String _selectedBuild = 'Fit';
   String _selectedHeight = 'Medium';
+  String _selectedSkinTone = 'brown';
   String _outfitTab = 'MALE OUTFITS';
   int _selectedOutfitIndex = 0;
   int _selectedTemplateIndex = 0;
 
   final List _cast = [
-    {'name': 'Aarav (Hero)', 'sub': 'Male Adult', 'role': 'Hero', 'base': 'Men'},
-    {'name': 'Meera (Heroine)', 'sub': 'Female Adult', 'role': 'Heroine', 'base': 'Women'},
-    {'name': 'Kavin (Boy)', 'sub': 'Kid Boy', 'role': 'Explorer', 'base': 'Kids: Boys'},
-    {'name': 'Diya (Girl)', 'sub': 'Kid Girl', 'role': 'Princess', 'base': 'Kids: Girls'},
-    {'name': 'Sheru (Lion)', 'sub': 'Animal', 'role': 'Guardian', 'base': 'Animals'},
+    {
+      'name': 'Character 1',
+      'sub': 'Male Adult',
+      'role': 'Hero',
+      'base': 'Men',
+      'build': 'Fit',
+      'height': 'Medium',
+      'skin': 'brown',
+      'outfitIndex': 0,
+    },
   ];
 
   @override
@@ -59,17 +65,78 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     super.dispose();
   }
 
+  void _syncActiveToState(int index) {
+    final item = Map.from(_cast[index] as Map);
+    _activeIndex = index;
+    _nameCtrl.text = (item['name'] ?? 'Character ${index + 1}').toString();
+    _selectedBase = (item['base'] ?? 'Men').toString();
+    _selectedRole = (item['role'] ?? 'Hero').toString();
+    _selectedBuild = (item['build'] ?? 'Fit').toString();
+    _selectedHeight = (item['height'] ?? 'Medium').toString();
+    _selectedSkinTone = (item['skin'] ?? 'brown').toString();
+    final oIdx = item['outfitIndex'];
+    if (oIdx is int) {
+      _selectedOutfitIndex = oIdx;
+    }
+  }
+
+  void _saveCurrentCharacter({bool moveNext = false}) {
+    final cleanName = _nameCtrl.text.trim().isEmpty
+        ? 'Character ${_activeIndex + 1}'
+        : _nameCtrl.text.trim();
+    final current = Map.from(_cast[_activeIndex] as Map);
+    _cast[_activeIndex] = {
+      'name': cleanName,
+      'sub': '$_selectedBase • $_selectedHeight',
+      'role': _selectedRole,
+      'base': _selectedBase,
+      'build': _selectedBuild,
+      'height': _selectedHeight,
+      'skin': _selectedSkinTone,
+      'outfitIndex': _selectedOutfitIndex,
+    };
+
+    if (moveNext) {
+      if (_activeIndex + 1 < _cast.length) {
+        _syncActiveToState(_activeIndex + 1);
+      } else {
+        final nextSlot = _cast.length + 1;
+        _cast.add({
+          'name': 'Character $nextSlot',
+          'sub': 'Male Adult • Medium',
+          'role': 'Hero',
+          'base': 'Men',
+          'build': 'Fit',
+          'height': 'Medium',
+          'skin': 'brown',
+          'outfitIndex': 0,
+        });
+        _syncActiveToState(_cast.length - 1);
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Saved & moved to Character ${_activeIndex + 1}'),
+          backgroundColor: const Color(0xFF17192B),
+        ),
+      );
+    }
+  }
+
   void _addCharacter() {
     setState(() {
+      _saveCurrentCharacter(moveNext: false);
       final n = _cast.length + 1;
       _cast.add({
-        'name': 'Actor $n',
-        'sub': 'Custom Cast',
-        'role': 'Villager',
+        'name': 'Character $n',
+        'sub': 'Male Adult • Medium',
+        'role': 'Hero',
         'base': 'Men',
+        'build': 'Fit',
+        'height': 'Medium',
+        'skin': 'brown',
+        'outfitIndex': 0,
       });
-      _activeIndex = _cast.length - 1;
-      _nameCtrl.text = 'Actor $n';
+      _syncActiveToState(_cast.length - 1);
     });
   }
 
@@ -84,13 +151,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
       );
       final firstWord = preset.split(' ').first;
       _nameCtrl.text = firstWord;
-      final current = Map.from(_cast[_activeIndex] as Map);
-      _cast[_activeIndex] = {
-        'name': '$firstWord ($_selectedRole)',
-        'sub': current['sub'] ?? 'Male Adult',
-        'role': _selectedRole,
-        'base': _selectedBase,
-      };
+      _saveCurrentCharacter(moveNext: false);
     });
   }
 
@@ -154,6 +215,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
   }
 
   CharacterLockerState _buildLockedState() {
+    _saveCurrentCharacter(moveNext: false);
     final outfits = CharacterLockerCatalog.outfitsForTab(_outfitTab);
     final safeOutfitIdx = _selectedOutfitIndex.clamp(0, outfits.length - 1);
     final activeOutfit = outfits[safeOutfitIdx] as Map;
@@ -184,27 +246,15 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     final members = <SceneCastMember>[];
     for (int i = 0; i < _cast.length; i++) {
       final item = _cast[i] as Map;
-      final isActive = i == _activeIndex;
-      final rawName = item['name'].toString();
-      final displayName = isActive && _nameCtrl.text.trim().isNotEmpty
-          ? _nameCtrl.text.trim()
-          : rawName;
-      final baseLabel = isActive
-          ? _selectedBase
-          : (item['base']?.toString() ?? 'Men');
-      final roleLabel = isActive
-          ? _selectedRole
-          : (item['role']?.toString() ?? 'Hero');
-
       final variant = CharacterVariant(
         id: 'cast_${_sceneNumber}_${i + 1}',
-        displayName: displayName,
-        baseGroup: _mapBaseGroup(baseLabel),
+        displayName: (item['name'] ?? 'Character ${i + 1}').toString(),
+        baseGroup: _mapBaseGroup((item['base'] ?? 'Men').toString()),
         eraStyle: _mapEraStyle(_selectedEra),
-        role: roleLabel,
+        role: (item['role'] ?? 'Hero').toString(),
         emotion: _mapEmotion(_selectedEmotion),
-        build: _mapBuild(_selectedBuild),
-        height: _mapHeight(_selectedHeight),
+        build: _mapBuild((item['build'] ?? 'Fit').toString()),
+        height: _mapHeight((item['height'] ?? 'Medium').toString()),
         ageScale: _selectedAgeScale.contains('Child') ? 0.75 : 1.0,
         outfitId: outfitItem.id,
         outfitName: outfitItem.name,
@@ -291,7 +341,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                 border: Border.all(color: const Color(0xFFE040FB).withOpacity(0.5)),
               ),
               child: Text(
-                'Scene $_sceneNumber Cast • 1500+ Assets',
+                'Scene $_sceneNumber Cast • 100+ Roles',
                 style: const TextStyle(fontSize: 10.5),
               ),
             ),
@@ -362,8 +412,8 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                         return InkWell(
                           onTap: () {
                             setState(() {
-                              _activeIndex = i;
-                              _nameCtrl.text = item['name'].toString().split(' ').first;
+                              _saveCurrentCharacter(moveNext: false);
+                              _syncActiveToState(i);
                             });
                           },
                           borderRadius: BorderRadius.circular(12),
@@ -397,7 +447,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                                   style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Colors.white),
                                 ),
                                 Text(
-                                  '• ${item['sub']}',
+                                  '• ${item['role']}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(fontSize: 9.5, color: Colors.white60),
@@ -433,7 +483,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                                     _searchCtrl.clear();
                                   }),
                                 ),
-                          hintText: 'Search 500+ Characters, Roles, Names & Outfits...',
+                          hintText: 'Search 100+ Roles, Names & Outfits...',
                           hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
                           filled: true,
                           fillColor: const Color(0xFF0B0E1A),
@@ -477,7 +527,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                       if (_searchQuery.trim().isNotEmpty) ...[
                         const SizedBox(height: 8),
                         Text(
-                          'Matching Roles: ${filteredRoles.join(', ')}',
+                          'Matching Roles (${filteredRoles.length}): ${filteredRoles.take(8).join(', ')}',
                           style: const TextStyle(fontSize: 10.5, color: Color(0xFF80DEEA)),
                         ),
                       ],
@@ -487,7 +537,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                 const SizedBox(height: 10),
                 LockerSectionCard(
                   title: 'ACTIVE CHARACTER SLIDER / CUSTOMIZATION (Character ${_activeIndex + 1}: ${_nameCtrl.text})',
-                  subtitle: 'CUSTOMIZATION (${active['role']} • ${active['sub']})',
+                  subtitle: 'CUSTOMIZATION (${active['role']} • $_selectedSkinTone)',
                   child: LayoutBuilder(
                     builder: (context, constraints) {
                       final viewer = LockerViewerPanel(
@@ -498,6 +548,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                         baseValue: _selectedBase,
                         eraValue: _selectedEra,
                         emotionValue: _selectedEmotion,
+                        skinToneKey: _selectedSkinTone,
                         outfitColor: activeOutfit['color'] as Color?,
                         outfitStyle: activeOutfit['style']?.toString(),
                         outfitTitle: activeOutfit['title']?.toString(),
@@ -505,6 +556,8 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                         onBuildChanged: (v) => setState(() => _selectedBuild = v.toString()),
                         onHeightChanged: (v) => setState(() => _selectedHeight = v.toString()),
                         onRoleChanged: (v) => setState(() => _selectedRole = v.toString()),
+                        onSkinToneChanged: (v) => setState(() => _selectedSkinTone = v.toString()),
+                        onContinueSave: () => setState(() => _saveCurrentCharacter(moveNext: true)),
                       );
                       final controls = LockerControlsPanel(
                         base: _selectedBase,
@@ -656,3 +709,4 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     );
   }
 }
+           
