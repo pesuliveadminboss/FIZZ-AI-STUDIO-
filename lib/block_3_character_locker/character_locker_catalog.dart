@@ -30,15 +30,120 @@ class CharacterLockerCatalog {
     'Pilot',
   ];
 
-  static const List outfits = [
-    {'title': 'Coat Suit / Blazer', 'fit': 'Fits Man & Boy'},
-    {'title': 'Traditional Kurta', 'fit': 'Fits Man & Boy'},
-    {'title': 'Sherwani / Festive', 'fit': 'Fits Man & Boy'},
-    {'title': 'Casual Denim Jacket', 'fit': 'Fits Man & Boy'},
-    {'title': 'Forest Ranger / Khaki', 'fit': 'Fits Man & Boy'},
-    {'title': 'Police Uniform', 'fit': 'Fits Man & Boy'},
-    {'title': 'Sports / Hoodie Set', 'fit': 'Fits Man & Boy'},
+  static const List maleOutfits = [
+    {
+      'title': 'Coat Suit / Blazer',
+      'fit': 'Fits Man & Boy',
+      'style': 'suit',
+      'color': Color(0xFF283593),
+      'accent': Color(0xFF90CAF9),
+    },
+    {
+      'title': 'Traditional Kurta',
+      'fit': 'Fits Man & Boy',
+      'style': 'kurta',
+      'color': Color(0xFFF5E6C8),
+      'accent': Color(0xFFD4AF37),
+    },
+    {
+      'title': 'Sherwani / Festive',
+      'fit': 'Fits Man & Boy',
+      'style': 'sherwani',
+      'color': Color(0xFF8E24AA),
+      'accent': Color(0xFFFFD54F),
+    },
+    {
+      'title': 'Casual Denim Jacket',
+      'fit': 'Fits Man & Boy',
+      'style': 'jacket',
+      'color': Color(0xFF1E88E5),
+      'accent': Color(0xFF80DEEA),
+    },
+    {
+      'title': 'Forest Ranger / Khaki',
+      'fit': 'Fits Man & Boy',
+      'style': 'jacket',
+      'color': Color(0xFF795548),
+      'accent': Color(0xFFA5D6A7),
+    },
+    {
+      'title': 'Police Uniform',
+      'fit': 'Fits Man & Boy',
+      'style': 'suit',
+      'color': Color(0xFF37474F),
+      'accent': Color(0xFFFFC107),
+    },
+    {
+      'title': 'Sports / Hoodie Set',
+      'fit': 'Fits Man & Boy',
+      'style': 'jacket',
+      'color': Color(0xFF00838F),
+      'accent': Color(0xFF84FFFF),
+    },
   ];
+
+  static const List femaleOutfits = [
+    {
+      'title': 'Royal Silk Saree',
+      'fit': 'Fits Woman & Girl',
+      'style': 'saree',
+      'color': Color(0xFFC2185B),
+      'accent': Color(0xFFFFD54F),
+    },
+    {
+      'title': 'Anarkali Festive',
+      'fit': 'Fits Woman & Girl',
+      'style': 'kurta',
+      'color': Color(0xFF7B1FA2),
+      'accent': Color(0xFFF48FB1),
+    },
+    {
+      'title': 'Modern Blazer Set',
+      'fit': 'Fits Woman & Girl',
+      'style': 'suit',
+      'color': Color(0xFF3949AB),
+      'accent': Color(0xFF80DEEA),
+    },
+    {
+      'title': 'Forest Explorer Tunic',
+      'fit': 'Fits Woman & Girl',
+      'style': 'jacket',
+      'color': Color(0xFF2E7D32),
+      'accent': Color(0xFFC5E1A5),
+    },
+  ];
+
+  static const List kidsOutfits = [
+    {
+      'title': 'Scout Uniform',
+      'fit': 'Fits Kid Scale',
+      'style': 'jacket',
+      'color': Color(0xFF6D4C41),
+      'accent': Color(0xFFFFE082),
+    },
+    {
+      'title': 'Fairy / Royal Gown',
+      'fit': 'Fits Kid Scale',
+      'style': 'saree',
+      'color': Color(0xFFEC407A),
+      'accent': Color(0xFFFFF59D),
+    },
+    {
+      'title': 'Hoodie & Jeans',
+      'fit': 'Fits Kid Scale',
+      'style': 'jacket',
+      'color': Color(0xFF00ACC1),
+      'accent': Color(0xFF4DD0E1),
+    },
+  ];
+
+  static List outfitsForTab(String tab) {
+    if (tab == 'FEMALE OUTFITS') return List.from(femaleOutfits);
+    if (tab == 'KIDS OUTFITS') return List.from(kidsOutfits);
+    return List.from(maleOutfits);
+  }
+
+  static const List outfits = maleOutfits;
 
   static final List templates = [
     {
