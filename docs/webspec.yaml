@@ -1,0 +1,57 @@
+# Reference roadmap file (Flutter does not auto-parse webspec.yaml)
+app_name: pesu_live_app
+cost_mode: free_first_local_assets
+
+character_locker_3d:
+  viewer_360_touch_rotate: true
+  local_glb_models:
+    - assets/3d/human_base.glb
+    - assets/3d/beast_monkey_head.glb
+    - assets/3d/beast_lion_head.glb
+    - assets/3d/beast_tiger_head.glb
+    - assets/3d/beast_wolf_head.glb
+  ethno_morphs:
+    - indian
+    - american
+    - african
+    - european
+    - east_asian
+    - middle_eastern
+  languages_priority:
+    - en
+    - ta
+    - hi
+    - te
+    - kn
+    - ml
+    - other_indian_and_global_25_plus
+
+filters_and_vfx:
+  camera_motions:
+    - pan_right
+    - pan_left
+    - slow_zoom_in
+    - dolly_push
+    - orbit_pan
+    - crane_up
+  overlays:
+    - rain_particles
+    - forest_mist
+    - golden_hour_glow
+    - neon_cyber_aura
+    - desert_dust
+
+future_blocks_candidate_packages:
+  # Add one by one when building that block (avoid bulk-adding before testing)
+  audio_and_tts:
+    - flutter_tts
+    - just_audio
+    - record
+  media_and_export:
+    - image_picker
+    - path_provider
+    - share_plus
+  optional_3d_or_shader:
+    - flutter_gl
+    - webview_flutter
+    
