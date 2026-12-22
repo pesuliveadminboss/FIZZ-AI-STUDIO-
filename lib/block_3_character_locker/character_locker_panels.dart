@@ -53,6 +53,9 @@ class LockerViewerPanel extends StatelessWidget {
   final String heightValue;
   final TextEditingController nameCtrl;
   final String roleValue;
+  final String baseValue;
+  final String eraValue;
+  final String emotionValue;
   final List roleOptions;
   final Function onBuildChanged;
   final Function onHeightChanged;
@@ -64,6 +67,9 @@ class LockerViewerPanel extends StatelessWidget {
     required this.heightValue,
     required this.nameCtrl,
     required this.roleValue,
+    this.baseValue = 'Men',
+    this.eraValue = 'Traditional',
+    this.emotionValue = 'Brave',
     required this.roleOptions,
     required this.onBuildChanged,
     required this.onHeightChanged,
@@ -94,16 +100,60 @@ class LockerViewerPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 84,
-            height: 196,
+            width: 98,
+            height: 214,
             decoration: BoxDecoration(
-              color: const Color(0xFF151C2E),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFF1A2440), Color(0xFF0C1120)],
+              ),
+              border: Border.all(color: const Color(0xFF00E5FF).withOpacity(0.35)),
             ),
-            child: const Icon(
-              Icons.accessibility_new,
-              size: 54,
-              color: Color(0xFFFFD54F),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    '$eraValue • $roleValue',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 8.5,
+                      color: Color(0xFF80DEEA),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: CustomPaint(
+                    painter: _LiveCharacterPainter(
+                      base: baseValue,
+                      era: eraValue,
+                      role: roleValue,
+                      emotion: emotionValue,
+                      buildPreset: buildValue,
+                      heightPreset: heightValue,
+                    ),
+                  ),
+                ),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 3),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF131B30),
+                    borderRadius: BorderRadius.vertical(bottom: Radius.circular(11)),
+                  ),
+                  child: Text(
+                    emotionValue,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 8.5, color: Colors.white70),
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(width: 10),
@@ -181,6 +231,154 @@ class LockerViewerPanel extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+class _LiveCharacterPainter extends CustomPainter {
+  final String base;
+  final String era;
+  final String role;
+  final String emotion;
+  final String buildPreset;
+  final String heightPreset;
+
+  const _LiveCharacterPainter({
+    required this.base,
+    required this.era,
+    required this.role,
+    required this.emotion,
+    required this.buildPreset,
+    required this.heightPreset,
+  });
+
+  Color _outfitColor() {
+    final r = role.toLowerCase();
+    if (r.contains('police')) return const Color(0xFF37474F);
+    if (r.contains('doctor')) return const Color(0xFFECEFF1);
+    if (r.contains('princess') || r.contains('heroine')) return const Color(0xFFC2185B);
+    if (era == 'Cyber') return const Color(0xFF00BCD4);
+    if (era == 'Fantasy') return const Color(0xFF7B1FA2);
+    if (era == 'Vintage') return const Color(0xFF8D6E63);
+    return const Color(0xFFFFB300);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    double wScale = 1.0;
+    if (buildPreset == 'Lean') wScale = 0.82;
+    if (buildPreset == 'Stout / Heavy') wScale = 1.24;
+    if (buildPreset == 'Muscular') wScale = 1.18;
+
+    double hScale = 1.0;
+    if (heightPreset == 'Short') hScale = 0.84;
+    if (heightPreset == 'Tall') hScale = 1.06;
+    if (base.startsWith('Kids')) hScale *= 0.78;
+
+    final topY = size.height * (1.0 - hScale) * 0.4 + 14;
+    final outfitPaint = Paint()..color = _outfitColor();
+
+    if (base == 'Fruits') {
+      final fruitPaint = Paint()..color = const Color(0xFFE53935);
+      canvas.drawCircle(Offset(cx, topY + 52), 28 * wScale, fruitPaint);
+      canvas.drawRect(
+        Rect.fromLTWH(cx - 2, topY + 12, 4, 14),
+        Paint()..color = const Color(0xFF5D4037),
+      );
+      return;
+    }
+
+    final skinColor = base == 'Animals'
+        ? const Color(0xFFD99B52)
+        : const Color(0xFFF1C29B);
+    final skinPaint = Paint()..color = skinColor;
+
+    // Head
+    canvas.drawCircle(Offset(cx, topY + 20), 15, skinPaint);
+
+    // Era / Base hair or mane
+    if (base == 'Animals') {
+      canvas.drawCircle(
+        Offset(cx, topY + 20),
+        21,
+        Paint()..color = const Color(0xFF6D4C41),
+      );
+      canvas.drawCircle(Offset(cx, topY + 21), 14, skinPaint);
+    } else if (base == 'Women' || base == 'Kids: Girls') {
+      canvas.drawArc(
+        Rect.fromCenter(center: Offset(cx, topY + 20), width: 36, height: 38),
+        3.14,
+        3.14,
+        true,
+        Paint()..color = const Color(0xFF1C1310),
+      );
+    } else if (era == 'Cyber') {
+      canvas.drawRect(
+        Rect.fromLTWH(cx - 16, topY + 13, 32, 6),
+        Paint()..color = const Color(0xFF00E5FF),
+      );
+    }
+
+    // Emotion eyes
+    final eyePaint = Paint()
+      ..color = emotion == 'Angry' ? const Color(0xFFFF5252) : const Color(0xFF111111);
+    canvas.drawCircle(Offset(cx - 5, topY + 21), 2, eyePaint);
+    canvas.drawCircle(Offset(cx + 5, topY + 21), 2, eyePaint);
+
+    // Torso
+    final torsoW = 34 * wScale;
+    final torsoH = 58 * hScale;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(
+          center: Offset(cx, topY + 38 + torsoH / 2),
+          width: torsoW,
+          height: torsoH,
+        ),
+        const Radius.circular(9),
+      ),
+      outfitPaint,
+    );
+
+    // Arms
+    final armW = 8.5 * wScale;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(cx - torsoW / 2 - armW - 2, topY + 40, armW, torsoH * 0.8),
+        const Radius.circular(4),
+      ),
+      outfitPaint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(cx + torsoW / 2 + 2, topY + 40, armW, torsoH * 0.8),
+        const Radius.circular(4),
+      ),
+      outfitPaint,
+    );
+
+    // Legs
+    final legTop = topY + 38 + torsoH;
+    final legH = (size.height - legTop - 12).clamp(16.0, 56.0);
+    final legPaint = Paint()..color = const Color(0xFF263238);
+    canvas.drawRect(
+      Rect.fromLTWH(cx - torsoW * 0.34, legTop, torsoW * 0.25, legH),
+      legPaint,
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(cx + torsoW * 0.09, legTop, torsoW * 0.25, legH),
+      legPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _LiveCharacterPainter old) {
+    return old.base != base ||
+        old.era != era ||
+        old.role != role ||
+        old.emotion != emotion ||
+        old.buildPreset != buildPreset ||
+        old.heightPreset != heightPreset;
   }
 }
 
