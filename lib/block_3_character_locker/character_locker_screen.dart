@@ -446,7 +446,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                   title: 'PROCEDURAL SCENE TEMPLATES (Compact Preview)',
                   subtitle: 'SCENE TEMPLATES (1,000+ Scenes) • 6s CAMERA MOTION',
                   child: SizedBox(
-                    height: 92,
+                    height: 98,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: templates.length + 1,
@@ -475,40 +475,10 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                           );
                         }
                         final t = templates[i] as Map;
-                        final selected = i == _selectedTemplateIndex;
-                        return InkWell(
+                        return SceneTemplatePreviewCard(
+                          template: t,
+                          selected: i == _selectedTemplateIndex,
                           onTap: () => setState(() => _selectedTemplateIndex = i),
-                          child: Container(
-                            width: 124,
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(10),
-                              gradient: LinearGradient(
-                                colors: [t['start'] as Color, t['end'] as Color],
-                              ),
-                              border: Border.all(
-                                color: selected ? const Color(0xFF00E5FF) : Colors.white12,
-                              ),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                Text(
-                                  t['title'].toString(),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white),
-                                ),
-                                Text(
-                                  t['meta'].toString(),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 9.5, color: Colors.white70),
-                                ),
-                              ],
-                            ),
-                          ),
                         );
                       },
                     ),
