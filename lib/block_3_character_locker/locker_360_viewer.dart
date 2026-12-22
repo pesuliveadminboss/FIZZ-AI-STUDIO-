@@ -1,25 +1,27 @@
+import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 class Locker360Viewer extends StatefulWidget {
-  final String displayName;
-  final String role;
-  final String ethnicityKey;
-  final String beastHeadKey;
-  final String skinToneKey;
-  final String outfitTitle;
-  final Color outfitColor;
-  final String? glbAssetPath;
+  final String characterName;
+  final String roleTitle;
+  final String ethnicity;
+  final String beastMode;
+  final String outfitName;
+  final String vfxTemplate;
+  final Color accentColor;
+  final String? assetImagePath;
 
   const Locker360Viewer({
     super.key,
-    required this.displayName,
-    required this.role,
-    required this.ethnicityKey,
-    required this.beastHeadKey,
-    required this.skinToneKey,
-    required this.outfitTitle,
-    required this.outfitColor,
-    this.glbAssetPath,
+    required this.characterName,
+    required this.roleTitle,
+    required this.ethnicity,
+    required this.beastMode,
+    required this.outfitName,
+    required this.vfxTemplate,
+    this.accentColor = const Color(0xFF00E5FF),
+    this.assetImagePath,
   });
 
   @override
@@ -27,119 +29,319 @@ class Locker360Viewer extends StatefulWidget {
 }
 
 class _Locker360ViewerState extends State<Locker360Viewer> {
-  double _yawDegrees = 0;
-  double _pitch = 0;
+  double _yawDeg = 0;
+  double _pitchDeg = 0;
+  bool _autoSpin = true;
+  Timer? _spinTimer;
 
-  String get _facingLabel {
-    final norm = ((_yawDegrees % 360) + 360) % 360;
-    if (norm < 35 || norm >= 325) return 'FRONT 0°';
-    if (norm < 125) return 'RIGHT 90°';
-    if (norm < 215) return 'BACK 180°';
-    return 'LEFT 270°';
+  @override
+  void initState() {
+    super.initState();
+    _startAutoSpin();
+  }
+
+  void _startAutoSpin() {
+    _spinTimer?.cancel();
+    if (!_autoSpin) return;
+    _spinTimer = Timer.periodic(const Duration(milliseconds: 45), (_) {
+      if (!mounted || !_autoSpin) return;
+      setState(() {
+        _yawDeg = (_yawDeg + 1.4) % 360;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _spinTimer?.cancel();
+    super.dispose();
+  }
+
+  String get _angleLabel {
+    final norm = (_yawDeg % 360 + 360) % 360;
+    if (norm < 45 || norm >= 315) return 'FRONT ${norm.toStringAsFixed(0)}°';
+    if (norm < 135) return 'RIGHT ${norm.toStringAsFixed(0)}°';
+    if (norm < 225) return 'BACK ${norm.toStringAsFixed(0)}°';
+    return 'LEFT ${norm.toStringAsFixed(0)}°';
   }
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onPanUpdate: (details) {
-        setState(() {
-          _yawDegrees = (_yawDegrees + details.delta.dx * 1.4) % 360;
-          _pitch = (_pitch - details.delta.dy * 0.004).clamp(-0.25, 0.25);
-        });
-      },
-      onDoubleTap: () {
-        setState(() {
-          _yawDegrees = 0;
-          _pitch = 0;
-        });
-      },
-      child: Container(
-        height: 238,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF1A2342), Color(0xFF090D1A)],
-          ),
-          border: Border.all(color: const Color(0xFF00E5FF).withOpacity(0.45)),
+    final radY = _yawDeg * math.pi / 180;
+    final radX = _pitchDeg * math.pi / 180;
+
+    final matrix = Matrix4.identity()
+      ..setEntry(3, 2, 0.0014)
+      ..rotateY(radY)
+      ..rotateX(radX);
+
+    return Container(
+      height: 360,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: RadialGradient(
+          center: const Alignment(0, -0.15),
+          radius: 1.05,
+          colors: [
+            widget.accentColor.withOpacity(0.28),
+            const Color(0xFF101322),
+            const Color(0xFF070911),
+          ],
         ),
+        border: Border.all(color: widget.accentColor.withOpacity(0.55), width: 1.4),
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              onPanStart: (_) {
+                _autoSpin = false;
+                _spinTimer?.cancel();
+              },
+              onPanUpdate: (details) {
+                setState(() {
+                  _yawDeg = (_yawDeg + details.delta.dx * 0.9) % 360;
+                  _pitchDeg = (_pitchDeg - details.delta.dy * 0.35).clamp(-18, 18);
+                });
+              },
+              child: Center(
+                child: Transform(
+                  alignment: Alignment.center,
+                  transform: matrix,
+                  child: _CharacterStageCard(
+                    name: widget.characterName,
+                    role: widget.roleTitle,
+                    ethnicity: widget.ethnicity,
+                    beastMode: widget.beastMode,
+                    outfit: widget.outfitName,
+                    vfx: widget.vfxTemplate,
+                    accent: widget.accentColor,
+                    assetImagePath: widget.assetImagePath,
+                    isBackSide: ((_yawDeg % 360 + 360) % 360) > 90 &&
+                        ((_yawDeg % 360 + 360) % 360) < 270,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 10,
+            left: 12,
+            child: _Badge(text: _angleLabel, color: widget.accentColor),
+          ),
+          Positioned(
+            top: 10,
+            right: 12,
+            child: _Badge(text: 'VFX: ${widget.vfxTemplate}', color: Colors.amberAccent),
+          ),
+          Positioned(
+            bottom: 10,
+            left: 12,
+            right: 12,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                ActionChip(
+                  avatar: Icon(
+                    _autoSpin ? Icons.pause_circle : Icons.play_circle,
+                    size: 18,
+                  ),
+                  label: Text(_autoSpin ? 'Auto 360° ON' : 'Auto 360°'),
+                  onPressed: () {
+                    setState(() => _autoSpin = !_autoSpin);
+                    _startAutoSpin();
+                  },
+                ),
+                ActionChip(
+                  avatar: const Icon(Icons.refresh, size: 18),
+                  label: const Text('Reset'),
+                  onPressed: () {
+                    setState(() {
+                      _yawDeg = 0;
+                      _pitchDeg = 0;
+                    });
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CharacterStageCard extends StatelessWidget {
+  final String name;
+  final String role;
+  final String ethnicity;
+  final String beastMode;
+  final String outfit;
+  final String vfx;
+  final Color accent;
+  final String? assetImagePath;
+  final bool isBackSide;
+
+  const _CharacterStageCard({
+    required this.name,
+    required this.role,
+    required this.ethnicity,
+    required this.beastMode,
+    required this.outfit,
+    required this.vfx,
+    required this.accent,
+    required this.assetImagePath,
+    required this.isBackSide,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 235,
+      height: 270,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        color: const Color(0xFF171C30),
+        boxShadow: [
+          BoxShadow(
+            color: accent.withOpacity(0.45),
+            blurRadius: 28,
+            spreadRadius: 2,
+          ),
+        ],
+        border: Border.all(color: accent.withOpacity(0.8), width: 1.5),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
         child: Stack(
+          fit: StackFit.expand,
           children: [
-            Center(
-              child: Transform(
+            if (assetImagePath != null && assetImagePath!.isNotEmpty)
+              Image.asset(
+                assetImagePath!,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => _FallbackCharacterArt(
+                  name: name,
+                  role: role,
+                  beastMode: beastMode,
+                  accent: accent,
+                ),
+              )
+            else
+              _FallbackCharacterArt(
+                name: name,
+                role: role,
+                beastMode: beastMode,
+                accent: accent,
+              ),
+            if (isBackSide)
+              Container(
+                color: Colors.black.withOpacity(0.72),
                 alignment: Alignment.center,
-                transform: Matrix4.identity()
-                  ..setEntry(3, 2, 0.0015)
-                  ..rotateX(_pitch)
-                  ..rotateY(_yawDegrees * 3.14159265 / 180),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: 68,
-                      height: 68,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: widget.outfitColor.withOpacity(0.28),
-                        border: Border.all(color: const Color(0xFF00E5FF), width: 1.5),
-                      ),
-                      child: Icon(
-                        widget.beastHeadKey == 'none'
-                            ? Icons.face_retouching_natural
-                            : Icons.pets,
-                        size: 38,
-                        color: const Color(0xFFFFD54F),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Container(
-                      width: 84,
-                      height: 82,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
-                        gradient: LinearGradient(
-                          colors: [
-                            widget.outfitColor,
-                            widget.outfitColor.withOpacity(0.55),
-                          ],
-                        ),
-                      ),
-                      child: const Icon(Icons.accessibility_new, size: 50, color: Colors.white),
+                    Icon(Icons.shield_outlined, color: accent, size: 46),
+                    const SizedBox(height: 8),
+                    Text(
+                      'BACK RIG • $outfit',
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
               ),
-            ),
-            Positioned(
-              top: 8,
-              left: 8,
+            Align(
+              alignment: Alignment.bottomCenter,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.black54,
-                  borderRadius: BorderRadius.circular(8),
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [Colors.black.withOpacity(0.88), Colors.transparent],
+                  ),
                 ),
                 child: Text(
-                  '360° $_facingLabel',
-                  style: const TextStyle(fontSize: 9, color: Color(0xFF80DEEA), fontWeight: FontWeight.bold),
+                  '$name • $role\n$ethnicity • $beastMode',
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
                 ),
-              ),
-            ),
-            Positioned(
-              bottom: 8,
-              left: 8,
-              right: 8,
-              child: Text(
-                'Drag to rotate • ${widget.ethnicityKey} • ${widget.beastHeadKey}',
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 9, color: Colors.white70),
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _FallbackCharacterArt extends StatelessWidget {
+  final String name;
+  final String role;
+  final String beastMode;
+  final Color accent;
+
+  const _FallbackCharacterArt({
+    required this.name,
+    required this.role,
+    required this.beastMode,
+    required this.accent,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = switch (beastMode.toLowerCase()) {
+      'lion' => Icons.pets,
+      'tiger' => Icons.pets,
+      'wolf' => Icons.pets,
+      'monkey' => Icons.face_retouching_natural,
+      _ => Icons.person_pin,
+    };
+
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        CircleAvatar(
+          radius: 56,
+          backgroundColor: accent.withOpacity(0.22),
+          child: Icon(icon, size: 68, color: accent),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          name,
+          style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+        Text(
+          role,
+          style: TextStyle(color: accent, fontSize: 13),
+        ),
+      ],
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  final String text;
+  final Color color;
+
+  const _Badge({required this.text, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.black.withOpacity(0.65),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withOpacity(0.7)),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700),
       ),
     );
   }
