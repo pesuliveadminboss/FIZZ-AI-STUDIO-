@@ -48,6 +48,170 @@ class LockerSectionCard extends StatelessWidget {
   }
 }
 
+class OutfitPreviewCard extends StatelessWidget {
+  final Map outfit;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const OutfitPreviewCard({
+    super.key,
+    required this.outfit,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = (outfit['color'] as Color?) ?? const Color(0xFF283593);
+    final accent = (outfit['accent'] as Color?) ?? const Color(0xFF80DEEA);
+    final style = (outfit['style'] ?? 'suit').toString();
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        width: 112,
+        padding: const EdgeInsets.all(7),
+        decoration: BoxDecoration(
+          color: const Color(0xFF0E1322),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: selected ? const Color(0xFF00E5FF) : Colors.white12,
+            width: selected ? 1.8 : 1,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      color.withOpacity(0.32),
+                      const Color(0xFF13192C),
+                    ],
+                  ),
+                ),
+                child: CustomPaint(
+                  painter: _OutfitArtPainter(
+                    style: style,
+                    primaryColor: color,
+                    accentColor: accent,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              outfit['title'].toString(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            Text(
+              outfit['fit'].toString(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 9, color: Colors.white54),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OutfitArtPainter extends CustomPainter {
+  final String style;
+  final Color primaryColor;
+  final Color accentColor;
+
+  const _OutfitArtPainter({
+    required this.style,
+    required this.primaryColor,
+    required this.accentColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    final bodyPaint = Paint()..color = primaryColor;
+    final trimPaint = Paint()..color = accentColor;
+
+    // Hanger hook
+    canvas.drawArc(
+      Rect.fromCenter(center: Offset(cx, 11), width: 10, height: 10),
+      3.14,
+      3.14,
+      false,
+      Paint()
+        ..color = Colors.white54
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6,
+    );
+
+    if (style == 'saree') {
+      final path = Path()
+        ..moveTo(cx - 16, 18)
+        ..lineTo(cx + 16, 18)
+        ..lineTo(cx + 28, size.height - 6)
+        ..lineTo(cx - 28, size.height - 6)
+        ..close();
+      canvas.drawPath(path, bodyPaint);
+      canvas.drawLine(
+        Offset(cx - 20, 28),
+        Offset(cx + 24, size.height - 10),
+        Paint()
+          ..color = accentColor
+          ..strokeWidth = 3.2,
+      );
+      return;
+    }
+
+    // Torso
+    final rect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(cx - 18, 18, 36, size.height - 24),
+      const Radius.circular(6),
+    );
+    canvas.drawRRect(rect, bodyPaint);
+
+    if (style == 'suit') {
+      canvas.drawLine(
+        Offset(cx, 18),
+        Offset(cx, size.height - 8),
+        Paint()
+          ..color = Colors.white70
+          ..strokeWidth = 2,
+      );
+    } else if (style == 'sherwani' || style == 'kurta') {
+      canvas.drawRect(Rect.fromLTWH(cx - 2, 18, 4, size.height - 24), trimPaint);
+    } else {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(cx - 14, 26, 28, 12),
+          const Radius.circular(3),
+        ),
+        Paint()..color = accentColor.withOpacity(0.45),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _OutfitArtPainter old) {
+    return old.style != style ||
+        old.primaryColor != primaryColor ||
+        old.accentColor != accentColor;
+  }
+}
+
 class LockerViewerPanel extends StatelessWidget {
   final String buildValue;
   final String heightValue;
@@ -56,6 +220,9 @@ class LockerViewerPanel extends StatelessWidget {
   final String baseValue;
   final String eraValue;
   final String emotionValue;
+  final Color? outfitColor;
+  final String? outfitStyle;
+  final String? outfitTitle;
   final List roleOptions;
   final Function onBuildChanged;
   final Function onHeightChanged;
@@ -70,6 +237,9 @@ class LockerViewerPanel extends StatelessWidget {
     this.baseValue = 'Men',
     this.eraValue = 'Traditional',
     this.emotionValue = 'Brave',
+    this.outfitColor,
+    this.outfitStyle,
+    this.outfitTitle,
     required this.roleOptions,
     required this.onBuildChanged,
     required this.onHeightChanged,
@@ -135,6 +305,8 @@ class LockerViewerPanel extends StatelessWidget {
                       emotion: emotionValue,
                       buildPreset: buildValue,
                       heightPreset: heightValue,
+                      outfitColor: outfitColor,
+                      outfitStyle: outfitStyle,
                     ),
                   ),
                 ),
@@ -146,7 +318,7 @@ class LockerViewerPanel extends StatelessWidget {
                     borderRadius: BorderRadius.vertical(bottom: Radius.circular(11)),
                   ),
                   child: Text(
-                    emotionValue,
+                    outfitTitle ?? emotionValue,
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -241,6 +413,8 @@ class _LiveCharacterPainter extends CustomPainter {
   final String emotion;
   final String buildPreset;
   final String heightPreset;
+  final Color? outfitColor;
+  final String? outfitStyle;
 
   const _LiveCharacterPainter({
     required this.base,
@@ -249,9 +423,12 @@ class _LiveCharacterPainter extends CustomPainter {
     required this.emotion,
     required this.buildPreset,
     required this.heightPreset,
+    this.outfitColor,
+    this.outfitStyle,
   });
 
-  Color _outfitColor() {
+  Color _defaultOutfitColor() {
+    if (outfitColor != null) return outfitColor!;
     final r = role.toLowerCase();
     if (r.contains('police')) return const Color(0xFF37474F);
     if (r.contains('doctor')) return const Color(0xFFECEFF1);
@@ -276,7 +453,7 @@ class _LiveCharacterPainter extends CustomPainter {
     if (base.startsWith('Kids')) hScale *= 0.78;
 
     final topY = size.height * (1.0 - hScale) * 0.4 + 14;
-    final outfitPaint = Paint()..color = _outfitColor();
+    final outfitPaint = Paint()..color = _defaultOutfitColor();
 
     if (base == 'Fruits') {
       final fruitPaint = Paint()..color = const Color(0xFFE53935);
@@ -293,10 +470,8 @@ class _LiveCharacterPainter extends CustomPainter {
         : const Color(0xFFF1C29B);
     final skinPaint = Paint()..color = skinColor;
 
-    // Head
     canvas.drawCircle(Offset(cx, topY + 20), 15, skinPaint);
 
-    // Era / Base hair or mane
     if (base == 'Animals') {
       canvas.drawCircle(
         Offset(cx, topY + 20),
@@ -319,15 +494,13 @@ class _LiveCharacterPainter extends CustomPainter {
       );
     }
 
-    // Emotion eyes
     final eyePaint = Paint()
       ..color = emotion == 'Angry' ? const Color(0xFFFF5252) : const Color(0xFF111111);
     canvas.drawCircle(Offset(cx - 5, topY + 21), 2, eyePaint);
     canvas.drawCircle(Offset(cx + 5, topY + 21), 2, eyePaint);
 
-    // Torso
     final torsoW = 34 * wScale;
-    final torsoH = 58 * hScale;
+    final torsoH = (outfitStyle == 'saree' ? 74 : 58) * hScale;
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromCenter(
@@ -340,26 +513,24 @@ class _LiveCharacterPainter extends CustomPainter {
       outfitPaint,
     );
 
-    // Arms
     final armW = 8.5 * wScale;
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromLTWH(cx - torsoW / 2 - armW - 2, topY + 40, armW, torsoH * 0.8),
+        Rect.fromLTWH(cx - torsoW / 2 - armW - 2, topY + 40, armW, torsoH * 0.75),
         const Radius.circular(4),
       ),
       outfitPaint,
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromLTWH(cx + torsoW / 2 + 2, topY + 40, armW, torsoH * 0.8),
+        Rect.fromLTWH(cx + torsoW / 2 + 2, topY + 40, armW, torsoH * 0.75),
         const Radius.circular(4),
       ),
       outfitPaint,
     );
 
-    // Legs
     final legTop = topY + 38 + torsoH;
-    final legH = (size.height - legTop - 12).clamp(16.0, 56.0);
+    final legH = (size.height - legTop - 12).clamp(14.0, 56.0);
     final legPaint = Paint()..color = const Color(0xFF263238);
     canvas.drawRect(
       Rect.fromLTWH(cx - torsoW * 0.34, legTop, torsoW * 0.25, legH),
@@ -378,7 +549,9 @@ class _LiveCharacterPainter extends CustomPainter {
         old.role != role ||
         old.emotion != emotion ||
         old.buildPreset != buildPreset ||
-        old.heightPreset != heightPreset;
+        old.heightPreset != heightPreset ||
+        old.outfitColor != outfitColor ||
+        old.outfitStyle != outfitStyle;
   }
 }
 
