@@ -12,22 +12,32 @@ class CharacterLockerCatalog {
     'Police',
   ];
 
+  static const List skinTones = [
+    {'key': 'white', 'label': 'White', 'color': Color(0xFFFDE2C8)},
+    {'key': 'brown', 'label': 'Brown', 'color': Color(0xFFD89B6C)},
+    {'key': 'dark', 'label': 'Dark', 'color': Color(0xFF8D5524)},
+    {'key': 'black', 'label': 'Black', 'color': Color(0xFF4A2E1B)},
+  ];
+
   static const List roleCatalog = [
-    'Hero',
-    'Heroine',
-    'Villager',
-    'Businessman',
-    'Detective',
-    'Police',
-    'Doctor',
-    'Farmer',
-    'Explorer',
-    'Princess',
-    'Guardian',
-    'Scientist',
-    'Architect',
-    'Chef',
-    'Pilot',
+    'Hero', 'Heroine', 'Villager', 'Businessman', 'Detective', 'Police',
+    'Doctor', 'Farmer', 'Explorer', 'Princess', 'Guardian', 'Scientist',
+    'Architect', 'Chef', 'Pilot', 'Lawyer', 'Judge', 'Journalist', 'Teacher',
+    'Professor', 'Soldier', 'Captain', 'Commander', 'General', 'King', 'Queen',
+    'Prince', 'Knight', 'Samurai', 'Ninja', 'Pirate', 'Viking', 'Wizard',
+    'Witch', 'Sorcerer', 'Monk', 'Priest', 'Warrior', 'Archer', 'Assassin',
+    'Bodyguard', 'Spy', 'Agent', 'Hacker', 'Engineer', 'Mechanic', 'Driver',
+    'Racer', 'Astronaut', 'Commander AI', 'Cyborg', 'Android', 'Artist',
+    'Painter', 'Sculptor', 'Musician', 'Singer', 'Dancer', 'Actor', 'Director',
+    'Producer', 'Photographer', 'Writer', 'Poet', 'Merchant', 'Shopkeeper',
+    'Tailor', 'Blacksmith', 'Carpenter', 'Potter', 'Fisher', 'Hunter',
+    'Ranger', 'Forester', 'Botanist', 'Archaeologist', 'Historian', 'Mayor',
+    'Governor', 'Minister', 'Diplomat', 'Ambassador', 'Banker', 'Investor',
+    'CEO', 'Founder', 'Coach', 'Athlete', 'Boxer', 'Wrestler', 'Swimmer',
+    'Runner', 'Cyclist', 'Mountaineer', 'Sailor', 'Captain Ship', 'Firefighter',
+    'Paramedic', 'Nurse', 'Surgeon', 'Pharmacist', 'Vet', 'Chef Pastry',
+    'Barista', 'Waiter', 'Host', 'Traveler', 'Nomad', 'Guide', 'Sheriff',
+    'Marshal',
   ];
 
   static const List maleOutfits = [
@@ -189,6 +199,16 @@ class CharacterLockerCatalog {
       'end': const Color(0xFF050B18),
     },
   ];
+
+  static Color skinColorForKey(String key) {
+    for (final item in skinTones) {
+      final map = item as Map;
+      if (map['key'] == key) {
+        return (map['color'] as Color?) ?? const Color(0xFFD89B6C);
+      }
+    }
+    return const Color(0xFFD89B6C);
+  }
 
   static List filterPresets(String query) {
     final q = query.trim().toLowerCase();
