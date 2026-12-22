@@ -20,10 +20,4 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  assets:
-    - assets/3d/
-    - assets/characters/
-    - assets/outfits/
-    - assets/vfx/
-    - docs/webspec.yaml
-    
+  
