@@ -109,8 +109,8 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     );
   }
 
-  List<String> _toStringList(List raw) {
-    final out = <String>[];
+  List _toStringList(List raw) {
+    final out = [];
     for (final item in raw) {
       out.add(item.toString());
     }
@@ -310,9 +310,10 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                         spacing: 6,
                         runSpacing: 6,
                         children: filteredPresets.map((p) {
-                          final selected = p == _selectedPreset;
+                          final label = p.toString();
+                          final selected = label == _selectedPreset;
                           return InkWell(
-                            onTap: () => _applyPreset(p),
+                            onTap: () => _applyPreset(label),
                             borderRadius: BorderRadius.circular(14),
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
@@ -324,7 +325,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                                 ),
                               ),
                               child: Text(
-                                p,
+                                label,
                                 style: TextStyle(
                                   fontSize: 10.5,
                                   color: selected ? Colors.white : Colors.white70,
@@ -356,10 +357,13 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                         heightValue: _selectedHeight,
                         nameCtrl: _nameCtrl,
                         roleValue: _selectedRole,
+                        baseValue: _selectedBase,
+                        eraValue: _selectedEra,
+                        emotionValue: _selectedEmotion,
                         roleOptions: filteredRoles,
-                        onBuildChanged: (v) => setState(() => _selectedBuild = v),
-                        onHeightChanged: (v) => setState(() => _selectedHeight = v),
-                        onRoleChanged: (v) => setState(() => _selectedRole = v),
+                        onBuildChanged: (v) => setState(() => _selectedBuild = v.toString()),
+                        onHeightChanged: (v) => setState(() => _selectedHeight = v.toString()),
+                        onRoleChanged: (v) => setState(() => _selectedRole = v.toString()),
                       );
                       final controls = LockerControlsPanel(
                         base: _selectedBase,
@@ -368,11 +372,11 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                         emotion: _selectedEmotion,
                         ageScale: _selectedAgeScale,
                         roleOptions: filteredRoles,
-                        onBase: (v) => setState(() => _selectedBase = v),
-                        onEra: (v) => setState(() => _selectedEra = v),
-                        onRole: (v) => setState(() => _selectedRole = v),
-                        onEmotion: (v) => setState(() => _selectedEmotion = v),
-                        onAgeScale: (v) => setState(() => _selectedAgeScale = v),
+                        onBase: (v) => setState(() => _selectedBase = v.toString()),
+                        onEra: (v) => setState(() => _selectedEra = v.toString()),
+                        onRole: (v) => setState(() => _selectedRole = v.toString()),
+                        onEmotion: (v) => setState(() => _selectedEmotion = v.toString()),
+                        onAgeScale: (v) => setState(() => _selectedAgeScale = v.toString()),
                       );
                       if (constraints.maxWidth > 540) {
                         return Row(
