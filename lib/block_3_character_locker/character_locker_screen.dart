@@ -84,7 +84,6 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     final cleanName = _nameCtrl.text.trim().isEmpty
         ? 'Character ${_activeIndex + 1}'
         : _nameCtrl.text.trim();
-    final current = Map.from(_cast[_activeIndex] as Map);
     _cast[_activeIndex] = {
       'name': cleanName,
       'sub': '$_selectedBase • $_selectedHeight',
@@ -709,4 +708,3 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     );
   }
 }
-           
