@@ -155,50 +155,42 @@ class CharacterLockerCatalog {
 
   static const List outfits = maleOutfits;
 
-  static final List templates = [
-    {
-      'title': 'Village Morning',
-      'meta': '6s • Pan Right',
-      'sceneType': 'village',
-      'start': const Color(0xFFFF8F00),
-      'end': const Color(0xFF1B5E20),
-    },
-    {
-      'title': 'Forest Mist',
-      'meta': '6s • Slow Zoom',
-      'sceneType': 'forest',
-      'start': const Color(0xFF2E7D32),
-      'end': const Color(0xFF0A1F18),
-    },
-    {
-      'title': 'Rainy Street',
-      'meta': '6s • Dolly Push',
-      'sceneType': 'rain',
-      'start': const Color(0xFF1A237E),
-      'end': const Color(0xFF090D24),
-    },
-    {
-      'title': 'Desert Dunes',
-      'meta': '6s • Orbit Pan',
-      'sceneType': 'desert',
-      'start': const Color(0xFFE65100),
-      'end': const Color(0xFF4E342E),
-    },
-    {
-      'title': 'Royal Hall',
-      'meta': '6s • Crane Up',
-      'sceneType': 'royal',
-      'start': const Color(0xFF6A1B9A),
-      'end': const Color(0xFF1A0D2E),
-    },
-    {
-      'title': 'Space Station',
-      'meta': '6s • Tilt Arc',
-      'sceneType': 'space',
-      'start': const Color(0xFF00838F),
-      'end': const Color(0xFF050B18),
-    },
-  ];
+  static final List templates = generateVfxTemplates();
+
+  static List generateVfxTemplates() {
+    final bases = [
+      {'base': 'Village', 'sceneType': 'village', 'start': const Color(0xFFFF8F00), 'end': const Color(0xFF1B5E20)},
+      {'base': 'Forest', 'sceneType': 'forest', 'start': const Color(0xFF2E7D32), 'end': const Color(0xFF0A1F18)},
+      {'base': 'Street', 'sceneType': 'rain', 'start': const Color(0xFF1A237E), 'end': const Color(0xFF090D24)},
+      {'base': 'Desert', 'sceneType': 'desert', 'start': const Color(0xFFE65100), 'end': const Color(0xFF4E342E)},
+      {'base': 'Royal Hall', 'sceneType': 'royal', 'start': const Color(0xFF6A1B9A), 'end': const Color(0xFF1A0D2E)},
+      {'base': 'Space', 'sceneType': 'space', 'start': const Color(0xFF00838F), 'end': const Color(0xFF050B18)},
+    ];
+    final moods = ['Morning', 'Neon VFX', 'Stormy', 'Golden Hour'];
+    final motions = ['Pan Right', 'Pan Left', 'Slow Zoom', 'Dolly Push', 'Orbit Pan'];
+    final durations = [4, 6];
+
+    final list = [];
+    for (int b = 0; b < bases.length; b++) {
+      final baseMap = bases[b];
+      for (int m = 0; m < moods.length; m++) {
+        for (int c = 0; c < motions.length; c++) {
+          for (int d = 0; d < durations.length; d++) {
+            final sec = durations[d];
+            list.add({
+              'title': '${baseMap['base']} ${moods[m]} #${list.length + 1}',
+              'meta': '${sec}s • ${motions[c]}',
+              'category': baseMap['base'],
+              'sceneType': baseMap['sceneType'],
+              'start': baseMap['start'],
+              'end': baseMap['end'],
+            });
+          }
+        }
+      }
+    }
+    return list;
+  }
 
   static Color skinColorForKey(String key) {
     for (final item in skinTones) {
