@@ -94,16 +94,152 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     });
   }
 
+  CharacterBaseGroup _mapBaseGroup(String base) {
+    if (base == 'Women') return CharacterBaseGroup.women;
+    if (base == 'Kids: Boys') return CharacterBaseGroup.kidsBoys;
+    if (base == 'Kids: Girls') return CharacterBaseGroup.kidsGirls;
+    if (base == 'Animals') return CharacterBaseGroup.animals;
+    if (base == 'Fruits') return CharacterBaseGroup.fruits;
+    return CharacterBaseGroup.men;
+  }
+
+  CharacterEraStyle _mapEraStyle(String era) {
+    final lower = era.toLowerCase();
+    if (lower == 'modern') return CharacterEraStyle.modern;
+    if (lower == 'fantasy') return CharacterEraStyle.fantasy;
+    if (lower == 'cyber') return CharacterEraStyle.cyber;
+    if (lower == 'vintage') return CharacterEraStyle.vintage;
+    if (lower == 'retro') return CharacterEraStyle.retro;
+    return CharacterEraStyle.traditional;
+  }
+
+  BodyBuild _mapBuild(String build) {
+    final lower = build.toLowerCase();
+    if (lower.contains('lean')) return BodyBuild.lean;
+    if (lower.contains('stout') || lower.contains('heavy')) return BodyBuild.stout;
+    if (lower.contains('muscular')) return BodyBuild.muscular;
+    return BodyBuild.fit;
+  }
+
+  BodyHeight _mapHeight(String height) {
+    final lower = height.toLowerCase();
+    if (lower == 'short') return BodyHeight.short;
+    if (lower == 'tall') return BodyHeight.tall;
+    return BodyHeight.medium;
+  }
+
+  ActingEmotion _mapEmotion(String emotion) {
+    final lower = emotion.toLowerCase();
+    if (lower.contains('smile') || lower.contains('joy')) return ActingEmotion.smiling;
+    if (lower.contains('angry')) return ActingEmotion.angry;
+    if (lower.contains('cry')) return ActingEmotion.crying;
+    if (lower.contains('think')) return ActingEmotion.thinking;
+    return ActingEmotion.brave;
+  }
+
+  OutfitCategory _mapOutfitCategory(String tab) {
+    if (tab == 'FEMALE OUTFITS') return OutfitCategory.female;
+    if (tab == 'KIDS OUTFITS') return OutfitCategory.kids;
+    return OutfitCategory.male;
+  }
+
+  CameraMotion _mapMotion(String meta) {
+    final lower = meta.toLowerCase();
+    if (lower.contains('pan left')) return CameraMotion.panLeft;
+    if (lower.contains('zoom')) return CameraMotion.slowZoomIn;
+    if (lower.contains('dolly')) return CameraMotion.dollyPush;
+    if (lower.contains('orbit')) return CameraMotion.orbitPan;
+    if (lower.contains('track')) return CameraMotion.trackingShot;
+    return CameraMotion.panRight;
+  }
+
+  CharacterLockerState _buildLockedState() {
+    final outfits = CharacterLockerCatalog.outfitsForTab(_outfitTab);
+    final safeOutfitIdx = _selectedOutfitIndex.clamp(0, outfits.length - 1);
+    final activeOutfit = outfits[safeOutfitIdx] as Map;
+    final outfitItem = OutfitItem(
+      id: 'outfit_$_outfitTab\_$safeOutfitIdx',
+      name: activeOutfit['title'].toString(),
+      category: _mapOutfitCategory(_outfitTab),
+      subtitle: activeOutfit['fit'].toString(),
+      icon: Icons.checkroom,
+      primaryColor: (activeOutfit['color'] as Color?) ?? const Color(0xFF283593),
+    );
+
+    final templates = CharacterLockerCatalog.templates;
+    final safeTplIdx = _selectedTemplateIndex.clamp(0, templates.length - 1);
+    final tplMap = templates[safeTplIdx] as Map;
+    final selectedTemplate = SceneTemplateItem(
+      id: 'tpl_$safeTplIdx',
+      title: tplMap['title'].toString(),
+      category: tplMap['sceneType']?.toString() ?? 'scene',
+      weather: tplMap['meta'].toString(),
+      durationSeconds: 6,
+      motion: _mapMotion(tplMap['meta'].toString()),
+      startColor: (tplMap['start'] as Color?) ?? const Color(0xFF3E2723),
+      endColor: (tplMap['end'] as Color?) ?? const Color(0xFF1B5E20),
+      icon: Icons.movie_filter,
+    );
+
+    final members = <SceneCastMember>[];
+    for (int i = 0; i < _cast.length; i++) {
+      final item = _cast[i] as Map;
+      final isActive = i == _activeIndex;
+      final rawName = item['name'].toString();
+      final displayName = isActive && _nameCtrl.text.trim().isNotEmpty
+          ? _nameCtrl.text.trim()
+          : rawName;
+      final baseLabel = isActive
+          ? _selectedBase
+          : (item['base']?.toString() ?? 'Men');
+      final roleLabel = isActive
+          ? _selectedRole
+          : (item['role']?.toString() ?? 'Hero');
+
+      final variant = CharacterVariant(
+        id: 'cast_${_sceneNumber}_${i + 1}',
+        displayName: displayName,
+        baseGroup: _mapBaseGroup(baseLabel),
+        eraStyle: _mapEraStyle(_selectedEra),
+        role: roleLabel,
+        emotion: _mapEmotion(_selectedEmotion),
+        build: _mapBuild(_selectedBuild),
+        height: _mapHeight(_selectedHeight),
+        ageScale: _selectedAgeScale.contains('Child') ? 0.75 : 1.0,
+        outfitId: outfitItem.id,
+        outfitName: outfitItem.name,
+        headgearId: 'none',
+        headgearName: 'None',
+        accentColor: outfitItem.primaryColor,
+      );
+      members.add(
+        SceneCastMember(
+          slotNumber: i + 1,
+          character: variant,
+          isLocked: true,
+        ),
+      );
+    }
+
+    return CharacterLockerState(
+      sceneNumber: _sceneNumber,
+      cast: members,
+      selectedTemplate: selectedTemplate,
+      isSceneLocked: true,
+    );
+  }
+
   void _lockSceneCast() {
-    final current =
-        widget.initialState ?? CharacterLockerState(sceneNumber: _sceneNumber);
+    final lockedState = _buildLockedState();
     final cb = widget.onSceneCastLocked;
     if (cb != null) {
-      cb(current);
+      cb(lockedState);
     }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Scene $_sceneNumber Cast Locked (${_cast.length} Characters)'),
+        content: Text(
+          'Scene $_sceneNumber Locked & Exported (${lockedState.cast.length} Cast • ${lockedState.selectedTemplate?.title ?? 'Scene'})',
+        ),
         backgroundColor: const Color(0xFF17192B),
       ),
     );
