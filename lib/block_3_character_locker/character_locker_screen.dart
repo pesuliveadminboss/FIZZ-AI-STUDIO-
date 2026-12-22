@@ -38,7 +38,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
   int _selectedOutfitIndex = 0;
   int _selectedTemplateIndex = 0;
 
-  final List> _cast = [
+  final List _cast = [
     {'name': 'Aarav (Hero)', 'sub': 'Male Adult', 'role': 'Hero', 'base': 'Men'},
     {'name': 'Meera (Heroine)', 'sub': 'Female Adult', 'role': 'Heroine', 'base': 'Women'},
     {'name': 'Kavin (Boy)', 'sub': 'Kid Boy', 'role': 'Explorer', 'base': 'Kids: Boys'},
@@ -84,9 +84,10 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
       );
       final firstWord = preset.split(' ').first;
       _nameCtrl.text = firstWord;
+      final current = Map.from(_cast[_activeIndex] as Map);
       _cast[_activeIndex] = {
         'name': '$firstWord ($_selectedRole)',
-        'sub': _cast[_activeIndex]['sub'] ?? 'Male Adult',
+        'sub': current['sub'] ?? 'Male Adult',
         'role': _selectedRole,
         'base': _selectedBase,
       };
@@ -108,13 +109,22 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     );
   }
 
+  List<String> _toStringList(List raw) {
+    final out = <String>[];
+    for (final item in raw) {
+      out.add(item.toString());
+    }
+    return out;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final active = _cast[_activeIndex];
-    final filteredPresets = CharacterLockerCatalog.filterPresets(_searchQuery);
-    final filteredRoles = CharacterLockerCatalog.filterRoles(
-      _searchQuery,
-      _selectedRole,
+    final active = _cast[_activeIndex] as Map;
+    final filteredPresets = _toStringList(
+      CharacterLockerCatalog.filterPresets(_searchQuery),
+    );
+    final filteredRoles = _toStringList(
+      CharacterLockerCatalog.filterRoles(_searchQuery, _selectedRole),
     );
     final outfits = CharacterLockerCatalog.outfits;
     final templates = CharacterLockerCatalog.templates;
@@ -209,7 +219,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                             ),
                           );
                         }
-                        final item = _cast[i];
+                        final item = _cast[i] as Map;
                         final selected = i == _activeIndex;
                         return InkWell(
                           onTap: () {
@@ -407,7 +417,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                           itemCount: outfits.length,
                           separatorBuilder: (_, __) => const SizedBox(width: 8),
                           itemBuilder: (context, i) {
-                            final o = outfits[i];
+                            final o = outfits[i] as Map;
                             final selected = i == _selectedOutfitIndex;
                             return InkWell(
                               onTap: () => setState(() => _selectedOutfitIndex = i),
@@ -492,7 +502,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                             ),
                           );
                         }
-                        final t = templates[i];
+                        final t = templates[i] as Map;
                         final selected = i == _selectedTemplateIndex;
                         return InkWell(
                           onTap: () => setState(() => _selectedTemplateIndex = i),
