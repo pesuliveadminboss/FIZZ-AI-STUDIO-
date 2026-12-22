@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'character_locker_catalog.dart';
 import 'character_locker_panels.dart';
 import 'character_models.dart';
-import 'templates_catalog_screen.dart';
 
 class CharacterLockerScreen extends StatefulWidget {
   final CharacterLockerState? initialState;
@@ -186,6 +185,122 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     }
   }
 
+  Future<void> _openAllVfxTemplatesSheet(List templates) async {
+    String selectedCat = 'All';
+    String query = '';
+    final cats = ['All', 'Village', 'Forest', 'Street', 'Desert', 'Royal Hall', 'Space'];
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF0B0E1A),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            final filtered = [];
+            for (int i = 0; i < templates.length; i++) {
+              final t = templates[i] as Map;
+              final catOk = selectedCat == 'All' || t['category'] == selectedCat;
+              final qOk = query.trim().isEmpty ||
+                  t['title'].toString().toLowerCase().contains(query.toLowerCase()) ||
+                  t['meta'].toString().toLowerCase().contains(query.toLowerCase());
+              if (catOk && qOk) {
+                filtered.add({'index': i, 'data': t});
+              }
+            }
+
+            return SizedBox(
+              height: MediaQuery.of(ctx).size.height * 0.78,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'VFX Scene Templates (${templates.length}+)',
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close, color: Colors.white70),
+                          onPressed: () => Navigator.of(ctx).pop(),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: TextField(
+                      onChanged: (v) => setSheetState(() => query = v),
+                      style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                      decoration: InputDecoration(
+                        isDense: true,
+                        prefixIcon: const Icon(Icons.search, color: Colors.white54, size: 18),
+                        hintText: 'Search 240+ VFX templates...',
+                        hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+                        filled: true,
+                        fillColor: const Color(0xFF13192C),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 36,
+                    child: ListView.separated(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      scrollDirection: Axis.horizontal,
+                      itemCount: cats.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 6),
+                      itemBuilder: (ctx, i) {
+                        final c = cats[i];
+                        return ChoiceChip(
+                          label: Text(c, style: const TextStyle(fontSize: 10.5)),
+                          selected: selectedCat == c,
+                          onSelected: (_) => setSheetState(() => selectedCat = c),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: GridView.builder(
+                      padding: const EdgeInsets.all(12),
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 10,
+                        crossAxisSpacing: 10,
+                        childAspectRatio: 1.35,
+                      ),
+                      itemCount: filtered.length,
+                      itemBuilder: (ctx, i) {
+                        final entry = filtered[i] as Map;
+                        final realIdx = entry['index'] as int;
+                        final t = entry['data'] as Map;
+                        return SceneTemplatePreviewCard(
+                          template: t,
+                          selected: realIdx == _selectedTemplateIndex,
+                          onTap: () {
+                            setState(() => _selectedTemplateIndex = realIdx);
+                            Navigator.of(ctx).pop();
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   void _addCharacter() {
     setState(() {
       _saveCurrentCharacter(moveNext: false);
@@ -218,7 +333,6 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
       _saveCurrentCharacter(moveNext: false);
     });
   }
-
   CharacterBaseGroup _mapBaseGroup(String base) {
     if (base == 'Women') return CharacterBaseGroup.women;
     if (base == 'Kids: Boys') return CharacterBaseGroup.kidsBoys;
@@ -380,6 +494,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     final safeOutfitIdx = _selectedOutfitIndex.clamp(0, outfits.length - 1);
     final activeOutfit = outfits[safeOutfitIdx] as Map;
     final templates = CharacterLockerCatalog.templates;
+    final previewCount = templates.length < 6 ? templates.length : 6;
 
     return Scaffold(
       backgroundColor: const Color(0xFF070812),
@@ -405,7 +520,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                 border: Border.all(color: const Color(0xFFE040FB).withOpacity(0.5)),
               ),
               child: Text(
-                'Scene $_sceneNumber Cast • 100+ Roles',
+                'Scene $_sceneNumber Cast • ${templates.length}+ VFX',
                 style: const TextStyle(fontSize: 10.5),
               ),
             ),
@@ -535,7 +650,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Colors.white),
-                                  ),
+                                ),
                                 Text(
                                   '• ${item['role']}',
                                   maxLines: 1,
@@ -726,32 +841,29 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                 const SizedBox(height: 10),
                 LockerSectionCard(
                   title: 'PROCEDURAL SCENE TEMPLATES (Compact Preview)',
-                  subtitle: 'SCENE TEMPLATES (1,000+ Scenes) • 6s CAMERA MOTION',
+                  subtitle: 'SCENE TEMPLATES (${templates.length}+ VFX Scenes) • 4s–6s CAMERA MOTION',
                   child: SizedBox(
                     height: 98,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
-                      itemCount: templates.length + 1,
+                      itemCount: previewCount + 1,
                       separatorBuilder: (_, __) => const SizedBox(width: 8),
                       itemBuilder: (context, i) {
-                        if (i == templates.length) {
+                        if (i == previewCount) {
                           return InkWell(
-                            onTap: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => const TemplatesCatalogScreen(),
-                                ),
-                              );
-                            },
+                            onTap: () => _openAllVfxTemplatesSheet(templates),
                             child: Container(
-                              width: 90,
+                              width: 96,
                               decoration: BoxDecoration(
                                 color: const Color(0xFF141B2D),
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(color: Colors.white24),
                               ),
-                              child: const Center(
-                                child: Text('All 1000+', style: TextStyle(fontSize: 11, color: Color(0xFF00E5FF))),
+                              child: Center(
+                                child: Text(
+                                  'All ${templates.length}+',
+                                  style: const TextStyle(fontSize: 11, color: Color(0xFF00E5FF)),
+                                ),
                               ),
                             ),
                           );
@@ -802,4 +914,3 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     );
   }
 }
-    
