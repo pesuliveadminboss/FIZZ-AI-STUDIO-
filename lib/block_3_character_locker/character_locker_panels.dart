@@ -48,6 +48,213 @@ class LockerSectionCard extends StatelessWidget {
   }
 }
 
+class SceneTemplatePreviewCard extends StatelessWidget {
+  final Map template;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const SceneTemplatePreviewCard({
+    super.key,
+    required this.template,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final start = (template['start'] as Color?) ?? const Color(0xFF3E2723);
+    final end = (template['end'] as Color?) ?? const Color(0xFF1B5E20);
+    final sceneType = (template['sceneType'] ?? 'village').toString();
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        width: 138,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [start, end],
+          ),
+          border: Border.all(
+            color: selected ? const Color(0xFF00E5FF) : Colors.white12,
+            width: selected ? 1.8 : 1,
+          ),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(9),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              CustomPaint(
+                painter: _ProceduralScenePainter(sceneType: sceneType),
+              ),
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withOpacity(0.72),
+                    ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(7),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.black54,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: const Text(
+                            '6s VFX',
+                            style: TextStyle(fontSize: 8, color: Color(0xFF80DEEA), fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        if (selected)
+                          const Icon(Icons.check_circle, size: 14, color: Color(0xFF00E5FF)),
+                      ],
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          template['title'].toString(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                        Text(
+                          template['meta'].toString(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 9, color: Colors.white70),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProceduralScenePainter extends CustomPainter {
+  final String sceneType;
+
+  const _ProceduralScenePainter({required this.sceneType});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    if (sceneType == 'village') {
+      canvas.drawCircle(
+        Offset(w * 0.72, h * 0.28),
+        12,
+        Paint()..color = const Color(0xFFFFF176).withOpacity(0.85),
+      );
+      final hills = Path()
+        ..moveTo(0, h * 0.65)
+        ..lineTo(w * 0.35, h * 0.42)
+        ..lineTo(w * 0.7, h * 0.6)
+        ..lineTo(w, h * 0.45)
+        ..lineTo(w, h)
+        ..lineTo(0, h)
+        ..close();
+      canvas.drawPath(hills, Paint()..color = const Color(0xFF1B5E20).withOpacity(0.85));
+      canvas.drawRect(
+        Rect.fromLTWH(w * 0.22, h * 0.54, 18, 13),
+        Paint()..color = const Color(0xFFD7CCC8),
+      );
+      final roof = Path()
+        ..moveTo(w * 0.2, h * 0.54)
+        ..lineTo(w * 0.22 + 9, h * 0.45)
+        ..lineTo(w * 0.22 + 20, h * 0.54)
+        ..close();
+      canvas.drawPath(roof, Paint()..color = const Color(0xFF8D6E63));
+    } else if (sceneType == 'forest') {
+      final treePaint = Paint()..color = const Color(0xFF0A2416);
+      for (int i = 0; i < 4; i++) {
+        final tx = w * (0.15 + i * 0.22);
+        final tree = Path()
+          ..moveTo(tx, h * 0.24)
+          ..lineTo(tx - 14, h * 0.74)
+          ..lineTo(tx + 14, h * 0.74)
+          ..close();
+        canvas.drawPath(tree, treePaint);
+      }
+      canvas.drawRect(
+        Rect.fromLTWH(0, h * 0.58, w, 12),
+        Paint()..color = Colors.white.withOpacity(0.18),
+      );
+    } else if (sceneType == 'rain') {
+      canvas.drawCircle(
+        Offset(w * 0.25, h * 0.3),
+        7,
+        Paint()..color = const Color(0xFFFFEE58).withOpacity(0.8),
+      );
+      final rainPaint = Paint()
+        ..color = const Color(0xFF80DEEA).withOpacity(0.55)
+        ..strokeWidth = 1.2;
+      for (int i = 0; i < 10; i++) {
+        final rx = w * (0.08 + i * 0.09);
+        final ry = (i % 3) * 14.0 + 10;
+        canvas.drawLine(Offset(rx, ry), Offset(rx - 4, ry + 14), rainPaint);
+      }
+    } else if (sceneType == 'desert') {
+      final dune = Path()
+        ..moveTo(0, h * 0.62)
+        ..quadraticBezierTo(w * 0.4, h * 0.42, w * 0.75, h * 0.62)
+        ..quadraticBezierTo(w * 0.9, h * 0.68, w, h * 0.56)
+        ..lineTo(w, h)
+        ..lineTo(0, h)
+        ..close();
+      canvas.drawPath(dune, Paint()..color = const Color(0xFFFFB74D).withOpacity(0.65));
+    } else if (sceneType == 'royal') {
+      final pillarPaint = Paint()..color = const Color(0xFFFFD54F).withOpacity(0.55);
+      canvas.drawRect(Rect.fromLTWH(w * 0.16, h * 0.2, 8, h * 0.65), pillarPaint);
+      canvas.drawRect(Rect.fromLTWH(w * 0.76, h * 0.2, 8, h * 0.65), pillarPaint);
+    } else {
+      final starPaint = Paint()..color = Colors.white70;
+      canvas.drawCircle(Offset(w * 0.2, h * 0.25), 1.5, starPaint);
+      canvas.drawCircle(Offset(w * 0.5, h * 0.18), 1.8, starPaint);
+      canvas.drawCircle(Offset(w * 0.82, h * 0.32), 1.4, starPaint);
+      canvas.drawCircle(
+        Offset(w * 0.68, h * 0.44),
+        14,
+        Paint()..color = const Color(0xFF4DD0E1).withOpacity(0.45),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ProceduralScenePainter old) {
+    return old.sceneType != sceneType;
+  }
+}
+
 class OutfitPreviewCard extends StatelessWidget {
   final Map outfit;
   final bool selected;
@@ -146,7 +353,6 @@ class _OutfitArtPainter extends CustomPainter {
     final bodyPaint = Paint()..color = primaryColor;
     final trimPaint = Paint()..color = accentColor;
 
-    // Hanger hook
     canvas.drawArc(
       Rect.fromCenter(center: Offset(cx, 11), width: 10, height: 10),
       3.14,
@@ -176,7 +382,6 @@ class _OutfitArtPainter extends CustomPainter {
       return;
     }
 
-    // Torso
     final rect = RRect.fromRectAndRadius(
       Rect.fromLTWH(cx - 18, 18, 36, size.height - 24),
       const Radius.circular(6),
