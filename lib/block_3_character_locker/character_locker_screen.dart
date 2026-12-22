@@ -126,7 +126,9 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     final filteredRoles = _toStringList(
       CharacterLockerCatalog.filterRoles(_searchQuery, _selectedRole),
     );
-    final outfits = CharacterLockerCatalog.outfits;
+    final outfits = CharacterLockerCatalog.outfitsForTab(_outfitTab);
+    final safeOutfitIdx = _selectedOutfitIndex.clamp(0, outfits.length - 1);
+    final activeOutfit = outfits[safeOutfitIdx] as Map;
     final templates = CharacterLockerCatalog.templates;
 
     return Scaffold(
@@ -360,6 +362,9 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                         baseValue: _selectedBase,
                         eraValue: _selectedEra,
                         emotionValue: _selectedEmotion,
+                        outfitColor: activeOutfit['color'] as Color?,
+                        outfitStyle: activeOutfit['style']?.toString(),
+                        outfitTitle: activeOutfit['title']?.toString(),
                         roleOptions: filteredRoles,
                         onBuildChanged: (v) => setState(() => _selectedBuild = v.toString()),
                         onHeightChanged: (v) => setState(() => _selectedHeight = v.toString()),
@@ -397,7 +402,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                 const SizedBox(height: 10),
                 LockerSectionCard(
                   title: 'OUTFITS & DRESS CAROUSEL (Male & Female Separately)',
-                  subtitle: 'DRESS & OUTFITS (Auto-Fitting to Scale)',
+                  subtitle: 'DRESS & OUTFITS (Auto-Fitting to Scale) • ${activeOutfit['title']}',
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -407,7 +412,10 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                           return ChoiceChip(
                             label: Text(tab, style: const TextStyle(fontSize: 10.5)),
                             selected: tab == _outfitTab,
-                            onSelected: (_) => setState(() => _outfitTab = tab),
+                            onSelected: (_) => setState(() {
+                              _outfitTab = tab;
+                              _selectedOutfitIndex = 0;
+                            }),
                             selectedColor: const Color(0xFF7B1FA2),
                             backgroundColor: const Color(0xFF13182A),
                           );
@@ -415,57 +423,17 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                       ),
                       const SizedBox(height: 8),
                       SizedBox(
-                        height: 106,
+                        height: 112,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           itemCount: outfits.length,
                           separatorBuilder: (_, __) => const SizedBox(width: 8),
                           itemBuilder: (context, i) {
                             final o = outfits[i] as Map;
-                            final selected = i == _selectedOutfitIndex;
-                            return InkWell(
+                            return OutfitPreviewCard(
+                              outfit: o,
+                              selected: i == safeOutfitIdx,
                               onTap: () => setState(() => _selectedOutfitIndex = i),
-                              borderRadius: BorderRadius.circular(10),
-                              child: Container(
-                                width: 104,
-                                padding: const EdgeInsets.all(7),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF0E1322),
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: selected ? const Color(0xFF00E5FF) : Colors.white12,
-                                  ),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFF1C2338),
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: const Center(
-                                          child: Icon(Icons.checkroom, color: Color(0xFF80DEEA)),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 5),
-                                    Text(
-                                      o['title'].toString(),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white),
-                                    ),
-                                    Text(
-                                      o['fit'].toString(),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(fontSize: 9, color: Colors.white54),
-                                    ),
-                                  ],
-                                ),
-                              ),
                             );
                           },
                         ),
