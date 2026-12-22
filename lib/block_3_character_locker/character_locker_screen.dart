@@ -38,6 +38,10 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
   String _selectedBuild = 'Fit';
   String _selectedHeight = 'Medium';
   String _selectedSkinTone = 'brown';
+  String _selectedLanguageCode = 'en';
+  String _selectedEthnicityKey = 'indian';
+  String _selectedBeastHeadKey = 'none';
+  bool _syncMorphWithLanguage = true;
   String _outfitTab = 'MALE OUTFITS';
   int _selectedOutfitIndex = 0;
   int _selectedTemplateIndex = 0;
@@ -51,6 +55,9 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
       'build': 'Fit',
       'height': 'Medium',
       'skin': 'brown',
+      'lang': 'en',
+      'ethnicity': 'indian',
+      'beastHead': 'none',
       'outfitIndex': 0,
     },
   ];
@@ -78,16 +85,15 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     _selectedBuild = (item['build'] ?? 'Fit').toString();
     _selectedHeight = (item['height'] ?? 'Medium').toString();
     _selectedSkinTone = (item['skin'] ?? 'brown').toString();
+    _selectedLanguageCode = (item['lang'] ?? 'en').toString();
+    _selectedEthnicityKey = (item['ethnicity'] ?? 'indian').toString();
+    _selectedBeastHeadKey = (item['beastHead'] ?? 'none').toString();
     final oIdx = item['outfitIndex'];
-    if (oIdx is int) {
-      _selectedOutfitIndex = oIdx;
-    }
+    if (oIdx is int) _selectedOutfitIndex = oIdx;
   }
 
   void _saveCurrentCharacter({bool moveNext = false}) {
-    final cleanName = _nameCtrl.text.trim().isEmpty
-        ? 'Character ${_activeIndex + 1}'
-        : _nameCtrl.text.trim();
+    final cleanName = _nameCtrl.text.trim().isEmpty ? 'Character ${_activeIndex + 1}' : _nameCtrl.text.trim();
     _cast[_activeIndex] = {
       'name': cleanName,
       'sub': '$_selectedBase • $_selectedHeight',
@@ -96,6 +102,9 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
       'build': _selectedBuild,
       'height': _selectedHeight,
       'skin': _selectedSkinTone,
+      'lang': _selectedLanguageCode,
+      'ethnicity': _selectedEthnicityKey,
+      'beastHead': _selectedBeastHeadKey,
       'outfitIndex': _selectedOutfitIndex,
     };
 
@@ -112,15 +121,15 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
           'build': 'Fit',
           'height': 'Medium',
           'skin': 'brown',
+          'lang': 'en',
+          'ethnicity': 'indian',
+          'beastHead': 'none',
           'outfitIndex': 0,
         });
         _syncActiveToState(_cast.length - 1);
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Saved & moved to Character ${_activeIndex + 1}'),
-          backgroundColor: const Color(0xFF17192B),
-        ),
+        SnackBar(content: Text('Saved & moved to Character ${_activeIndex + 1}'), backgroundColor: const Color(0xFF17192B)),
       );
     }
   }
@@ -129,11 +138,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final ctx = _editorKey.currentContext;
       if (ctx != null) {
-        Scrollable.ensureVisible(
-          ctx,
-          duration: const Duration(milliseconds: 280),
-          curve: Curves.easeOut,
-        );
+        Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 280), curve: Curves.easeOut);
       }
     });
   }
@@ -145,11 +150,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     });
     _scrollToEditor();
 
-    final updatedName = await showCharacterEditDialog(
-      context,
-      index: index,
-      currentName: _nameCtrl.text,
-    );
+    final updatedName = await showCharacterEditDialog(context, index: index, currentName: _nameCtrl.text);
     if (updatedName != null && updatedName.isNotEmpty) {
       setState(() {
         _nameCtrl.text = updatedName;
@@ -170,6 +171,9 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
         'build': 'Fit',
         'height': 'Medium',
         'skin': 'brown',
+        'lang': 'en',
+        'ethnicity': 'indian',
+        'beastHead': 'none',
         'outfitIndex': 0,
       });
       _syncActiveToState(_cast.length - 1);
@@ -181,10 +185,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
       _selectedPreset = preset;
       _searchQuery = preset;
       _searchCtrl.text = preset;
-      _selectedRole = CharacterLockerCatalog.detectRoleFromPreset(
-        preset,
-        _selectedRole,
-      );
+      _selectedRole = CharacterLockerCatalog.detectRoleFromPreset(preset, _selectedRole);
       _nameCtrl.text = preset.split(' ').first;
       _saveCurrentCharacter(moveNext: false);
     });
@@ -293,13 +294,11 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
         ageScale: _selectedAgeScale.contains('Child') ? 0.75 : 1.0,
         outfitId: outfitItem.id,
         outfitName: outfitItem.name,
-        headgearId: 'none',
-        headgearName: 'None',
+        headgearId: (item['beastHead'] ?? 'none').toString(),
+        headgearName: (item['beastHead'] ?? 'none').toString(),
         accentColor: outfitItem.primaryColor,
       );
-      members.add(
-        SceneCastMember(slotNumber: i + 1, character: variant, isLocked: true),
-      );
+      members.add(SceneCastMember(slotNumber: i + 1, character: variant, isLocked: true));
     }
 
     return CharacterLockerState(
@@ -317,7 +316,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Scene $_sceneNumber Locked & Exported (${lockedState.cast.length} Cast • ${lockedState.selectedTemplate?.title ?? 'Scene'})',
+          'Scene $_sceneNumber Locked (${lockedState.cast.length} Cast • $_selectedLanguageCode • $_selectedEthnicityKey • $_selectedBeastHeadKey)',
         ),
         backgroundColor: const Color(0xFF17192B),
       ),
@@ -326,9 +325,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
 
   List _toStringList(List raw) {
     final out = [];
-    for (final item in raw) {
-      out.add(item.toString());
-    }
+    for (final item in raw) out.add(item.toString());
     return out;
   }
 
@@ -350,10 +347,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
         elevation: 0,
         title: Row(
           children: [
-            const Text(
-              'Character Locker',
-              style: TextStyle(color: Color(0xFFE040FB), fontWeight: FontWeight.bold, fontSize: 17),
-            ),
+            const Text('Character Locker', style: TextStyle(color: Color(0xFFE040FB), fontWeight: FontWeight.bold, fontSize: 17)),
             const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -449,13 +443,6 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                           );
                         }).toList(),
                       ),
-                      if (_searchQuery.trim().isNotEmpty) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          'Matching Roles (${filteredRoles.length}): ${filteredRoles.take(8).join(', ')}',
-                          style: const TextStyle(fontSize: 10.5, color: Color(0xFF80DEEA)),
-                        ),
-                      ],
                     ],
                   ),
                 ),
@@ -464,7 +451,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                   key: _editorKey,
                   child: LockerSectionCard(
                     title: 'ACTIVE CHARACTER SLIDER / CUSTOMIZATION (Character ${_activeIndex + 1}: ${_nameCtrl.text})',
-                    subtitle: 'CUSTOMIZATION (${active['role']} • $_selectedSkinTone)',
+                    subtitle: 'CUSTOMIZATION (${active['role']} • $_selectedEthnicityKey)',
                     child: LayoutBuilder(
                       builder: (context, constraints) {
                         final viewer = LockerViewerPanel(
@@ -476,6 +463,8 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                           eraValue: _selectedEra,
                           emotionValue: _selectedEmotion,
                           skinToneKey: _selectedSkinTone,
+                          ethnicityKey: _selectedEthnicityKey,
+                          beastHeadKey: _selectedBeastHeadKey,
                           outfitColor: activeOutfit['color'] as Color?,
                           outfitStyle: activeOutfit['style']?.toString(),
                           outfitTitle: activeOutfit['title']?.toString(),
@@ -509,6 +498,32 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                       },
                     ),
                   ),
+                ),
+                const SizedBox(height: 10),
+                LockerEthnoBeastPanel(
+                  languageCode: _selectedLanguageCode,
+                  ethnicityKey: _selectedEthnicityKey,
+                  beastHeadKey: _selectedBeastHeadKey,
+                  syncMorphWithLanguage: _syncMorphWithLanguage,
+                  onLanguageChanged: (code) {
+                    final c = code.toString();
+                    setState(() {
+                      _selectedLanguageCode = c;
+                      if (_syncMorphWithLanguage) {
+                        _selectedEthnicityKey = CharacterLockerCatalog.morphForLanguageCode(c);
+                      }
+                      _saveCurrentCharacter(moveNext: false);
+                    });
+                  },
+                  onEthnicityChanged: (key) => setState(() {
+                    _selectedEthnicityKey = key.toString();
+                    _saveCurrentCharacter(moveNext: false);
+                  }),
+                  onBeastHeadChanged: (key) => setState(() {
+                    _selectedBeastHeadKey = key.toString();
+                    _saveCurrentCharacter(moveNext: false);
+                  }),
+                  onSyncToggle: (val) => setState(() => _syncMorphWithLanguage = val as bool),
                 ),
                 const SizedBox(height: 10),
                 LockerSectionCard(
