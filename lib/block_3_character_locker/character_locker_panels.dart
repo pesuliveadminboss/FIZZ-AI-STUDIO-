@@ -53,10 +53,10 @@ class LockerViewerPanel extends StatelessWidget {
   final String heightValue;
   final TextEditingController nameCtrl;
   final String roleValue;
-  final List<String> roleOptions;
-  final ValueChanged<String> onBuildChanged;
-  final ValueChanged<String> onHeightChanged;
-  final ValueChanged<String> onRoleChanged;
+  final List roleOptions;
+  final Function onBuildChanged;
+  final Function onHeightChanged;
+  final Function onRoleChanged;
 
   const LockerViewerPanel({
     super.key,
@@ -72,9 +72,16 @@ class LockerViewerPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final safeRoles = roleOptions.contains(roleValue)
-        ? roleOptions
-        : [roleValue, ...roleOptions];
+    final options = [];
+    for (final item in roleOptions) {
+      final text = item.toString();
+      if (!options.contains(text)) {
+        options.add(text);
+      }
+    }
+    if (!options.contains(roleValue)) {
+      options.insert(0, roleValue);
+    }
 
     return Container(
       padding: const EdgeInsets.all(10),
@@ -147,7 +154,7 @@ class LockerViewerPanel extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
-                DropdownButtonFormField<String>(
+                DropdownButtonFormField(
                   value: roleValue,
                   isDense: true,
                   dropdownColor: const Color(0xFF13182A),
@@ -156,16 +163,16 @@ class LockerViewerPanel extends StatelessWidget {
                     labelText: 'Role / Archetype',
                     border: OutlineInputBorder(),
                   ),
-                  items: safeRoles
+                  items: options
                       .map(
-                        (r) => DropdownMenuItem<String>(
-                          value: r,
-                          child: Text(r, style: const TextStyle(fontSize: 12)),
+                        (r) => DropdownMenuItem(
+                          value: r.toString(),
+                          child: Text(r.toString(), style: const TextStyle(fontSize: 12)),
                         ),
                       )
                       .toList(),
                   onChanged: (v) {
-                    if (v != null) onRoleChanged(v);
+                    if (v != null) onRoleChanged(v.toString());
                   },
                 ),
               ],
@@ -183,12 +190,12 @@ class LockerControlsPanel extends StatelessWidget {
   final String role;
   final String emotion;
   final String ageScale;
-  final List<String> roleOptions;
-  final ValueChanged<String> onBase;
-  final ValueChanged<String> onEra;
-  final ValueChanged<String> onRole;
-  final ValueChanged<String> onEmotion;
-  final ValueChanged<String> onAgeScale;
+  final List roleOptions;
+  final Function onBase;
+  final Function onEra;
+  final Function onRole;
+  final Function onEmotion;
+  final Function onAgeScale;
 
   const LockerControlsPanel({
     super.key,
@@ -207,9 +214,9 @@ class LockerControlsPanel extends StatelessWidget {
 
   Widget _chipGroup(
     String label,
-    List<String> items,
+    List items,
     String active,
-    ValueChanged<String> onPick,
+    Function onPick,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -220,11 +227,12 @@ class LockerControlsPanel extends StatelessWidget {
           spacing: 4,
           runSpacing: 4,
           children: items.map((item) {
+            final text = item.toString();
             return ChoiceChip(
-              label: Text(item, style: const TextStyle(fontSize: 9.5)),
-              selected: item == active,
+              label: Text(text, style: const TextStyle(fontSize: 9.5)),
+              selected: text == active,
               visualDensity: VisualDensity.compact,
-              onSelected: (_) => onPick(item),
+              onSelected: (_) => onPick(text),
             );
           }).toList(),
         ),
