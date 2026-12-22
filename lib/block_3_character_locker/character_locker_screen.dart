@@ -21,6 +21,8 @@ class CharacterLockerScreen extends StatefulWidget {
 class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
   final TextEditingController _searchCtrl = TextEditingController();
   final TextEditingController _nameCtrl = TextEditingController(text: 'Character 1');
+  final ScrollController _listCtrl = ScrollController();
+  final GlobalKey _editorKey = GlobalKey();
 
   late int _sceneNumber;
   int _activeIndex = 0;
@@ -62,6 +64,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
   void dispose() {
     _searchCtrl.dispose();
     _nameCtrl.dispose();
+    _listCtrl.dispose();
     super.dispose();
   }
 
@@ -118,6 +121,68 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
           backgroundColor: const Color(0xFF17192B),
         ),
       );
+    }
+  }
+
+  void _scrollToEditor() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _editorKey.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
+  Future<void> _openEditCharacterDialog(int index) async {
+    setState(() {
+      _saveCurrentCharacter(moveNext: false);
+      _syncActiveToState(index);
+    });
+    _scrollToEditor();
+
+    final editCtrl = TextEditingController(text: _nameCtrl.text);
+    final updatedName = await showDialog<String>(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFF12172A),
+          title: Text(
+            'Edit Character ${index + 1}',
+            style: const TextStyle(color: Colors.white, fontSize: 15),
+          ),
+          content: TextField(
+            controller: editCtrl,
+            autofocus: true,
+            style: const TextStyle(color: Colors.white, fontSize: 13),
+            decoration: const InputDecoration(
+              labelText: 'Character Name',
+              labelStyle: TextStyle(color: Colors.white54),
+              border: OutlineInputBorder(),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(ctx).pop(editCtrl.text.trim()),
+              child: const Text('Apply'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (updatedName != null && updatedName.isNotEmpty) {
+      setState(() {
+        _nameCtrl.text = updatedName;
+        _saveCurrentCharacter(moveNext: false);
+      });
     }
   }
 
@@ -368,13 +433,14 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
         children: [
           Expanded(
             child: ListView(
+              controller: _listCtrl,
               padding: const EdgeInsets.all(12),
               children: [
                 LockerSectionCard(
                   title: 'COMPACT MULTI-CHARACTER SLIDING TABS (Scene $_sceneNumber Cast)',
                   subtitle: 'SLIDE TO CUSTOMIZE EACH CHARACTER (${_cast.length} Selected)',
                   child: SizedBox(
-                    height: 104,
+                    height: 118,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: _cast.length + 1,
@@ -385,7 +451,7 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                             onTap: _addCharacter,
                             borderRadius: BorderRadius.circular(12),
                             child: Container(
-                              width: 78,
+                              width: 84,
                               decoration: BoxDecoration(
                                 color: const Color(0xFF0E1220),
                                 borderRadius: BorderRadius.circular(12),
@@ -417,8 +483,8 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                           },
                           borderRadius: BorderRadius.circular(12),
                           child: Container(
-                            width: 96,
-                            padding: const EdgeInsets.all(8),
+                            width: 110,
+                            padding: const EdgeInsets.all(7),
                             decoration: BoxDecoration(
                               color: selected ? const Color(0xFF132238) : const Color(0xFF101423),
                               borderRadius: BorderRadius.circular(12),
@@ -430,21 +496,46 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                CircleAvatar(
-                                  radius: 20,
-                                  backgroundColor: const Color(0xFF283548),
-                                  child: Text(
-                                    '${i + 1}',
-                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                                  ),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 13,
+                                      backgroundColor: const Color(0xFF283548),
+                                      child: Text(
+                                        '${i + 1}',
+                                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                                      ),
+                                    ),
+                                    InkWell(
+                                      onTap: () => _openEditCharacterDialog(i),
+                                      borderRadius: BorderRadius.circular(6),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF2A1940),
+                                          borderRadius: BorderRadius.circular(6),
+                                          border: Border.all(color: const Color(0xFFE040FB).withOpacity(0.6)),
+                                        ),
+                                        child: const Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(Icons.edit, size: 10, color: Color(0xFFE040FB)),
+                                            SizedBox(width: 2),
+                                            Text('Edit', style: TextStyle(fontSize: 9, color: Colors.white)),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(height: 5),
+                                const SizedBox(height: 6),
                                 Text(
                                   item['name'].toString(),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Colors.white),
-                                ),
+                                  ),
                                 Text(
                                   '• ${item['role']}',
                                   maxLines: 1,
@@ -534,57 +625,60 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                LockerSectionCard(
-                  title: 'ACTIVE CHARACTER SLIDER / CUSTOMIZATION (Character ${_activeIndex + 1}: ${_nameCtrl.text})',
-                  subtitle: 'CUSTOMIZATION (${active['role']} • $_selectedSkinTone)',
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final viewer = LockerViewerPanel(
-                        buildValue: _selectedBuild,
-                        heightValue: _selectedHeight,
-                        nameCtrl: _nameCtrl,
-                        roleValue: _selectedRole,
-                        baseValue: _selectedBase,
-                        eraValue: _selectedEra,
-                        emotionValue: _selectedEmotion,
-                        skinToneKey: _selectedSkinTone,
-                        outfitColor: activeOutfit['color'] as Color?,
-                        outfitStyle: activeOutfit['style']?.toString(),
-                        outfitTitle: activeOutfit['title']?.toString(),
-                        roleOptions: filteredRoles,
-                        onBuildChanged: (v) => setState(() => _selectedBuild = v.toString()),
-                        onHeightChanged: (v) => setState(() => _selectedHeight = v.toString()),
-                        onRoleChanged: (v) => setState(() => _selectedRole = v.toString()),
-                        onSkinToneChanged: (v) => setState(() => _selectedSkinTone = v.toString()),
-                        onContinueSave: () => setState(() => _saveCurrentCharacter(moveNext: true)),
-                      );
-                      final controls = LockerControlsPanel(
-                        base: _selectedBase,
-                        era: _selectedEra,
-                        role: _selectedRole,
-                        emotion: _selectedEmotion,
-                        ageScale: _selectedAgeScale,
-                        roleOptions: filteredRoles,
-                        onBase: (v) => setState(() => _selectedBase = v.toString()),
-                        onEra: (v) => setState(() => _selectedEra = v.toString()),
-                        onRole: (v) => setState(() => _selectedRole = v.toString()),
-                        onEmotion: (v) => setState(() => _selectedEmotion = v.toString()),
-                        onAgeScale: (v) => setState(() => _selectedAgeScale = v.toString()),
-                      );
-                      if (constraints.maxWidth > 540) {
-                        return Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(child: viewer),
-                            const SizedBox(width: 10),
-                            Expanded(child: controls),
-                          ],
+                Container(
+                  key: _editorKey,
+                  child: LockerSectionCard(
+                    title: 'ACTIVE CHARACTER SLIDER / CUSTOMIZATION (Character ${_activeIndex + 1}: ${_nameCtrl.text})',
+                    subtitle: 'CUSTOMIZATION (${active['role']} • $_selectedSkinTone)',
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final viewer = LockerViewerPanel(
+                          buildValue: _selectedBuild,
+                          heightValue: _selectedHeight,
+                          nameCtrl: _nameCtrl,
+                          roleValue: _selectedRole,
+                          baseValue: _selectedBase,
+                          eraValue: _selectedEra,
+                          emotionValue: _selectedEmotion,
+                          skinToneKey: _selectedSkinTone,
+                          outfitColor: activeOutfit['color'] as Color?,
+                          outfitStyle: activeOutfit['style']?.toString(),
+                          outfitTitle: activeOutfit['title']?.toString(),
+                          roleOptions: filteredRoles,
+                          onBuildChanged: (v) => setState(() => _selectedBuild = v.toString()),
+                          onHeightChanged: (v) => setState(() => _selectedHeight = v.toString()),
+                          onRoleChanged: (v) => setState(() => _selectedRole = v.toString()),
+                          onSkinToneChanged: (v) => setState(() => _selectedSkinTone = v.toString()),
+                          onContinueSave: () => setState(() => _saveCurrentCharacter(moveNext: true)),
                         );
-                      }
-                      return Column(
-                        children: [viewer, const SizedBox(height: 10), controls],
-                      );
-                    },
+                        final controls = LockerControlsPanel(
+                          base: _selectedBase,
+                          era: _selectedEra,
+                          role: _selectedRole,
+                          emotion: _selectedEmotion,
+                          ageScale: _selectedAgeScale,
+                          roleOptions: filteredRoles,
+                          onBase: (v) => setState(() => _selectedBase = v.toString()),
+                          onEra: (v) => setState(() => _selectedEra = v.toString()),
+                          onRole: (v) => setState(() => _selectedRole = v.toString()),
+                          onEmotion: (v) => setState(() => _selectedEmotion = v.toString()),
+                          onAgeScale: (v) => setState(() => _selectedAgeScale = v.toString()),
+                        );
+                        if (constraints.maxWidth > 540) {
+                          return Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(child: viewer),
+                              const SizedBox(width: 10),
+                              Expanded(child: controls),
+                            ],
+                          );
+                        }
+                        return Column(
+                          children: [viewer, const SizedBox(height: 10), controls],
+                        );
+                      },
+                    ),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -708,3 +802,4 @@ class _CharacterLockerScreenState extends State<CharacterLockerScreen> {
     );
   }
 }
+    
